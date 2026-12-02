@@ -12,7 +12,7 @@
     "test:e2e": "node tests/e2e.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": "22.x"
   },
   "author": "J. Michael Martinez Almonte",
   "license": "MIT",
