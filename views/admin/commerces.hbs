@@ -1,0 +1,26 @@
+{{> pageHeader title="Comercios" subtitle=(plural commerces.length 'comercio' 'comercios')}}
+{{#if commerces.length}}
+  <div class="card panel"><div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 app-table">
+      <thead><tr><th>Logo</th><th>Nombre</th><th class="text-center">Pedidos</th><th>Teléfono</th><th>Apertura</th><th>Cierre</th><th>Correo</th><th>Estado</th><th class="text-end">Acción</th></tr></thead>
+      <tbody>
+        {{#each commerces}}
+          <tr>
+            <td>{{#if logo}}<img src="{{logo}}" class="logo-sm" alt="">{{else}}<span class="logo-sm logo-ph"><i class="bi bi-shop"></i></span>{{/if}}</td>
+            <td><div class="fw-semibold">{{name}}</div><div class="small text-muted">{{commerceType.name}}</div></td>
+            <td class="text-center"><span class="badge rounded-pill text-bg-light border">{{orderCount}}</span></td>
+            <td class="text-nowrap">{{phone}}</td><td class="text-nowrap">{{time openingTime}}</td><td class="text-nowrap">{{time closingTime}}</td><td>{{user.email}}</td>
+            <td>{{#if user.isActive}}<span class="badge text-bg-success-subtle text-success-emphasis rounded-pill">Activo</span>{{else}}<span class="badge text-bg-secondary-subtle text-secondary-emphasis rounded-pill">Inactivo</span>{{/if}}</td>
+            <td class="text-end">
+              <form action="/admin/users/{{user._id}}/toggle-status" method="POST" class="m-0">
+                {{#if user.isActive}}<button class="btn btn-sm btn-outline-danger rounded-pill px-3">Inactivar</button>{{else}}<button class="btn btn-sm btn-success rounded-pill px-3">Activar</button>{{/if}}
+              </form>
+            </td>
+          </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div></div>
+{{else}}
+  {{> empty icon="bi-shop" text="No hay comercios registrados."}}
+{{/if}}

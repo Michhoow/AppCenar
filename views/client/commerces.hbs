@@ -1,0 +1,33 @@
+{{> pageHeader title=type.name back="/client" backLabel="Tipos de comercio"}}
+<form method="GET" action="/client/commerces" class="search-bar mb-3" role="search">
+  <input type="hidden" name="type" value="{{type._id}}">
+  <i class="bi bi-search"></i>
+  <input type="search" name="search" class="form-control" placeholder="Buscar comercio por nombre…" value="{{search}}" aria-label="Buscar comercio por nombre">
+  <button class="btn btn-brand rounded-pill px-4">Buscar</button>
+</form>
+<p class="text-muted mb-4">
+  {{#if search}}{{plural commerces.length 'resultado' 'resultados'}} para “{{search}}” · <a href="/client/commerces?type={{type._id}}" class="link-brand">Limpiar</a>
+  {{else}}Hay <strong>{{plural commerces.length 'comercio' 'comercios'}}</strong> de tipo {{type.name}}{{/if}}
+</p>
+{{#if commerces.length}}
+  <div class="row g-3">
+    {{#each commerces}}
+      <div class="col-sm-6 col-lg-4 col-xl-3">
+        <div class="commerce-card card-lift">
+          <form action="/client/favorites/{{_id}}/toggle" method="POST" class="fav-form">
+            <button class="fav-btn {{#if isFavorite}}is-fav{{/if}}" title="{{#if isFavorite}}Quitar de favoritos{{else}}Marcar como favorito{{/if}}" aria-label="Favorito">
+              <i class="bi {{#if isFavorite}}bi-heart-fill{{else}}bi-heart{{/if}}"></i>
+            </button>
+          </form>
+          <a href="/client/commerce/{{_id}}" class="stretched-link-area">
+            {{#if logo}}<img src="{{logo}}" class="logo-xl" alt="Logo de {{name}}">{{else}}<span class="logo-xl logo-ph"><i class="bi bi-shop"></i></span>{{/if}}
+            <div class="fw-bold mt-3">{{name}}</div>
+            <div class="small text-muted"><i class="bi bi-clock"></i> {{time openingTime}} – {{time closingTime}}</div>
+          </a>
+        </div>
+      </div>
+    {{/each}}
+  </div>
+{{else}}
+  {{> empty icon="bi-shop" text="No encontramos comercios."}}
+{{/if}}

@@ -1,0 +1,23 @@
+{{> pageHeader title="Administradores" actionUrl="/admin/admins/create" actionLabel="Crear administrador"}}
+<div class="card panel"><div class="table-responsive">
+  <table class="table table-hover align-middle mb-0 app-table">
+    <thead><tr><th>Nombre</th><th>Apellido</th><th>Usuario</th><th>Cédula</th><th>Correo</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead>
+    <tbody>
+      {{#each admins}}
+        <tr>
+          <td class="fw-semibold">{{firstName}} {{#if isSelf}}<span class="badge text-bg-dark rounded-pill ms-1">Tú</span>{{/if}}{{#if isDefault}}<span class="badge text-bg-warning rounded-pill ms-1">Por defecto</span>{{/if}}</td>
+          <td>{{lastName}}</td><td>@{{userName}}</td><td class="text-nowrap">{{cedula}}</td><td>{{email}}</td>
+          <td>{{#if isActive}}<span class="badge text-bg-success-subtle text-success-emphasis rounded-pill">Activo</span>{{else}}<span class="badge text-bg-secondary-subtle text-secondary-emphasis rounded-pill">Inactivo</span>{{/if}}</td>
+          <td class="text-end text-nowrap">
+            {{#if locked}}<span class="small text-muted"><i class="bi bi-lock"></i> No editable</span>
+            {{else}}
+              <a href="/admin/admins/{{_id}}/edit" class="btn btn-sm btn-outline-dark rounded-pill"><i class="bi bi-pencil"></i> Editar</a>
+              {{#if isActive}}<a href="/admin/admins/{{_id}}/status" class="btn btn-sm btn-outline-danger rounded-pill">Inactivar</a>
+              {{else}}<a href="/admin/admins/{{_id}}/status" class="btn btn-sm btn-success rounded-pill">Activar</a>{{/if}}
+            {{/if}}
+          </td>
+        </tr>
+      {{/each}}
+    </tbody>
+  </table>
+</div></div>

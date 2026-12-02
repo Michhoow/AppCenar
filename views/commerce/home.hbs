@@ -1,0 +1,12 @@
+{{> pageHeader title="Pedidos recibidos" subtitle="Del más reciente al más antiguo"}}
+<div class="status-tabs mb-4">
+  <a href="/commerce" class="pill {{#unless status}}pill-active{{/unless}}">Todos <span>{{counts.all}}</span></a>
+  <a href="/commerce?status=Pending" class="pill {{#if (eq status 'Pending')}}pill-active{{/if}}">Pendientes <span>{{counts.Pending}}</span></a>
+  <a href="/commerce?status=InProgress" class="pill {{#if (eq status 'InProgress')}}pill-active{{/if}}">En proceso <span>{{counts.InProgress}}</span></a>
+  <a href="/commerce?status=Completed" class="pill {{#if (eq status 'Completed')}}pill-active{{/if}}">Completados <span>{{counts.Completed}}</span></a>
+</div>
+{{#if orders.length}}
+  <div class="row g-3">{{#each orders}}<div class="col-md-6 col-xl-4">{{> orderCard order=this base="/commerce/orders"}}</div>{{/each}}</div>
+{{else}}
+  {{> empty icon="bi-receipt" text="No hay pedidos para mostrar."}}
+{{/if}}

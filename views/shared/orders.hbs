@@ -1,0 +1,8 @@
+{{> pageHeader title=title back=back backLabel="Home" subtitle=(plural orders.length 'pedido' 'pedidos')}}
+{{#if orders.length}}
+  <div class="row g-3">
+    {{#each orders}}<div class="col-md-6 col-xl-4">{{> orderCard order=this base=../detailBase}}</div>{{/each}}
+  </div>
+{{else}}
+  {{> empty icon="bi-receipt" text="Aún no tienes pedidos." url="/client" label="Explorar comercios"}}
+{{/if}}

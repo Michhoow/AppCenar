@@ -1,0 +1,22 @@
+{{> pageHeader title=title back="/client/addresses" backLabel="Mis direcciones"}}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <div class="card panel"><div class="card-body p-4 p-md-5">
+    <form action="{{action}}" method="POST" novalidate class="needs-validation">
+      <div class="mb-3"><label class="form-label" for="label">Nombre de la dirección</label>
+        <input class="form-control" id="label" name="label" placeholder="Casa, Trabajo, Universidad…" value="{{val 'label' address.label}}" required><div class="invalid-feedback">El nombre de la dirección es requerido.</div></div>
+      <fieldset class="border rounded-3 p-3">
+        <legend class="float-none w-auto px-2 fs-6 fw-semibold mb-0">Descripción</legend>
+        <div class="row g-3">
+          <div class="col-12"><label class="form-label" for="street">Calle y número</label><input class="form-control" id="street" name="street" value="{{val 'street' address.street}}" required><div class="invalid-feedback">La calle es requerida.</div></div>
+          <div class="col-sm-6"><label class="form-label" for="sector">Sector</label><input class="form-control" id="sector" name="sector" value="{{val 'sector' address.sector}}" required><div class="invalid-feedback">El sector es requerido.</div></div>
+          <div class="col-sm-6"><label class="form-label" for="city">Ciudad</label><input class="form-control" id="city" name="city" value="{{val 'city' address.city}}" required><div class="invalid-feedback">La ciudad es requerida.</div></div>
+          <div class="col-12"><label class="form-label" for="reference">Referencia</label><input class="form-control" id="reference" name="reference" placeholder="Apto, color de la casa, punto de referencia…" value="{{val 'reference' address.reference}}" required><div class="invalid-feedback">La referencia es requerida.</div></div>
+        </div>
+      </fieldset>
+      <div class="d-flex gap-2 justify-content-end mt-4">
+        <a href="/client/addresses" class="btn btn-outline-dark rounded-pill px-4">Volver atrás</a>
+        <button class="btn btn-brand rounded-pill px-4">{{#if isEdit}}Guardar{{else}}Crear{{/if}}</button>
+      </div>
+    </form>
+  </div></div>
+</div></div>

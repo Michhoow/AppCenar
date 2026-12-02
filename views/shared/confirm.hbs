@@ -1,0 +1,13 @@
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <div class="card panel text-center p-4 p-md-5">
+      <div class="confirm-icon {{#if (eq danger false)}}confirm-icon-ok{{/if}}"><i class="bi bi-exclamation-lg"></i></div>
+      <h1 class="h4 fw-bold mb-2">{{message}}</h1>
+      {{#if detail}}<p class="text-muted mb-4">{{detail}}</p>{{/if}}
+      <form action="{{action}}" method="POST" class="d-flex gap-2 justify-content-center">
+        <a href="{{cancel}}" class="btn btn-outline-dark rounded-pill px-4">{{#if no}}{{no}}{{else}}Cancelar{{/if}}</a>
+        <button class="btn {{#if (eq danger false)}}btn-brand{{else}}btn-danger{{/if}} rounded-pill px-4">{{#if yes}}{{yes}}{{else}}Aceptar{{/if}}</button>
+      </form>
+    </div>
+  </div>
+</div>

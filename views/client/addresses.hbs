@@ -1,0 +1,19 @@
+{{> pageHeader title="Mis direcciones" actionUrl="/client/addresses/create" actionLabel="Crear dirección"}}
+{{#if addresses.length}}
+  <div class="row g-3">
+    {{#each addresses}}
+      <div class="col-md-6 col-xl-4">
+        <div class="card panel h-100"><div class="card-body p-4 d-flex flex-column">
+          <div class="d-flex gap-3 mb-3"><span class="icon-circle"><i class="bi bi-geo-alt-fill"></i></span>
+            <div><div class="fw-bold">{{label}}</div><div class="small text-muted">{{description}}</div></div></div>
+          <div class="mt-auto d-flex gap-2">
+            <a href="/client/addresses/{{id}}/edit" class="btn btn-sm btn-outline-dark rounded-pill px-3"><i class="bi bi-pencil"></i> Editar</a>
+            <a href="/client/addresses/{{id}}/delete" class="btn btn-sm btn-outline-danger rounded-pill px-3"><i class="bi bi-trash"></i> Eliminar</a>
+          </div>
+        </div></div>
+      </div>
+    {{/each}}
+  </div>
+{{else}}
+  {{> empty icon="bi-geo-alt" text="No tienes direcciones registradas." url="/client/addresses/create" label="Crear mi primera dirección"}}
+{{/if}}

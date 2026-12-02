@@ -1,0 +1,41 @@
+{
+  "name": "appcenar",
+  "version": "1.0.0",
+  "description": "AppCenar / ApiCenar - Plataforma de pedidos a comercios (Node.js + Express + MVC + MongoDB)",
+  "main": "server.js",
+  "scripts": {
+    "start": "cross-env NODE_ENV=production node server.js",
+    "dev": "cross-env NODE_ENV=development nodemon server.js",
+    "qa": "cross-env NODE_ENV=qa node server.js",
+    "seed:demo": "cross-env NODE_ENV=development node scripts/seed-demo.js",
+    "seed:demo:qa": "cross-env NODE_ENV=qa node scripts/seed-demo.js",
+    "test:e2e": "node tests/e2e.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "author": "J. Michael Martinez Almonte",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "bootstrap": "^5.3.3",
+    "bootstrap-icons": "^1.11.3",
+    "connect-flash": "^0.1.1",
+    "connect-mongo": "^6.0.0",
+    "cross-env": "^10.1.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-handlebars": "^9.0.6",
+    "express-session": "^1.19.0",
+    "express-validator": "^7.3.2",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.1",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.2",
+    "swagger-ui-express": "^5.0.1"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^11.4.0",
+    "nodemon": "^3.1.14"
+  }
+}

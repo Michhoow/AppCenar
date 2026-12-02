@@ -1,0 +1,64 @@
+{{> pageHeader title="Detalle del pedido" back=back backLabel="Volver al listado"}}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card panel">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center gap-3 mb-4">
+          {{#if order.commerce.logo}}<img src="{{order.commerce.logo}}" class="logo-lg" alt="">{{else}}<span class="logo-lg logo-ph"><i class="bi bi-shop"></i></span>{{/if}}
+          <div class="flex-grow-1">
+            <h2 class="h4 fw-bold mb-1">{{order.commerce.name}}</h2>
+            <div class="text-muted small"><i class="bi bi-clock"></i> {{date order.createdAt}}</div>
+          </div>
+          <span class="badge rounded-pill text-bg-{{statusCss order.status}} status-badge fs-6">{{statusLabel order.status}}</span>
+        </div>
+        <h3 class="h6 text-uppercase text-muted fw-bold mb-3">Productos</h3>
+        <ul class="list-unstyled mb-0 item-list">
+          {{#each order.items}}
+            <li class="d-flex align-items-center gap-3">
+              {{#if image}}<img src="{{image}}" class="thumb" alt="{{name}}">{{else}}<span class="thumb logo-ph"><i class="bi bi-image"></i></span>{{/if}}
+              <div class="flex-grow-1"><div class="fw-semibold">{{name}}</div>{{#if (neq quantity 1)}}<div class="small text-muted">{{quantity}} × {{money price}}</div>{{/if}}</div>
+              <div class="fw-semibold">{{money (mul price quantity)}}</div>
+            </li>
+          {{/each}}
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card panel mb-3">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between mb-2"><span class="text-muted">Subtotal</span><span>{{money order.subtotal}}</span></div>
+        <div class="d-flex justify-content-between mb-2"><span class="text-muted">ITBIS ({{order.itbisPercentage}}%)</span><span>{{money order.itbisAmount}}</span></div>
+        <hr>
+        <div class="d-flex justify-content-between fs-5 fw-bold"><span>Total</span><span class="text-brand">{{money order.total}}</span></div>
+      </div>
+    </div>
+    {{#if showAddress}}{{#if order.deliveryAddress}}
+      <div class="card panel mb-3"><div class="card-body p-4">
+        <h3 class="h6 text-uppercase text-muted fw-bold"><i class="bi bi-geo-alt-fill text-brand"></i> Dirección de entrega</h3>
+        <div class="fw-semibold">{{order.deliveryAddress.label}}</div>
+        <div class="small">{{order.deliveryAddress.street}}, {{order.deliveryAddress.sector}}, {{order.deliveryAddress.city}}</div>
+        <div class="small text-muted">Ref.: {{order.deliveryAddress.reference}}</div>
+      </div></div>
+    {{/if}}{{/if}}
+    {{#if showClient}}{{#if order.client}}
+      <div class="card panel mb-3"><div class="card-body p-4">
+        <h3 class="h6 text-uppercase text-muted fw-bold"><i class="bi bi-person"></i> Cliente</h3>
+        <div class="fw-semibold">{{order.client.firstName}} {{order.client.lastName}}</div><div class="small text-muted">{{order.client.phone}}</div>
+      </div></div>
+    {{/if}}{{/if}}
+    {{#if showDelivery}}{{#if order.delivery}}
+      <div class="card panel mb-3"><div class="card-body p-4">
+        <h3 class="h6 text-uppercase text-muted fw-bold"><i class="bi bi-bicycle"></i> Delivery asignado</h3>
+        <div class="fw-semibold">{{order.delivery.firstName}} {{order.delivery.lastName}}</div><div class="small text-muted">{{order.delivery.phone}}</div>
+      </div></div>
+    {{/if}}{{/if}}
+    {{#if canAssign}}
+      <form action="/commerce/orders/{{order.id}}/assign" method="POST"><button class="btn btn-brand btn-lg w-100 rounded-pill"><i class="bi bi-bicycle"></i> Asignar delivery</button></form>
+    {{/if}}
+    {{#if canComplete}}
+      <form action="/delivery/orders/{{order.id}}/complete" method="POST"><button class="btn btn-success btn-lg w-100 rounded-pill"><i class="bi bi-check2-circle"></i> Completar pedido</button></form>
+    {{/if}}
+    <a href="{{back}}" class="btn btn-outline-dark w-100 rounded-pill mt-2"><i class="bi bi-arrow-left"></i> Volver atrás</a>
+  </div>
+</div>

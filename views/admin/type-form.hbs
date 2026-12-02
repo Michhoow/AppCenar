@@ -1,0 +1,16 @@
+{{> pageHeader title=title back="/admin/commerce-types" backLabel="Tipos de comercio"}}
+<div class="row justify-content-center"><div class="col-lg-7">
+  <div class="card panel"><div class="card-body p-4 p-md-5">
+    <form action="{{action}}" method="POST" enctype="multipart/form-data" novalidate class="needs-validation">
+      <div class="mb-3"><label class="form-label" for="name">Nombre del tipo</label><input type="text" class="form-control" id="name" name="name" value="{{val 'name' type.name}}" required><div class="invalid-feedback">El nombre es requerido.</div></div>
+      <div class="mb-3"><label class="form-label" for="description">Descripción</label><input type="text" class="form-control" id="description" name="description" value="{{val 'description' type.description}}" required><div class="invalid-feedback">La descripción es requerida.</div></div>
+      <div class="mb-3"><label class="form-label" for="icon">Icono del tipo {{#if isEdit}}<span class="text-muted small">(opcional)</span>{{/if}}</label>
+        <input type="file" class="form-control" id="icon" name="icon" accept="image/*" data-preview="#previewIcon" {{#unless isEdit}}required{{/unless}}><div class="invalid-feedback">El icono es requerido.</div></div>
+      {{#if type.icon}}<p class="small text-muted mb-1">Icono actual:</p><span class="type-icon"><img id="previewIcon" src="{{type.icon}}" alt="Icono actual"></span>{{else}}<img id="previewIcon" class="img-preview d-none" alt="">{{/if}}
+      <div class="d-flex gap-2 justify-content-end mt-4">
+        <a href="/admin/commerce-types" class="btn btn-outline-dark rounded-pill px-4">Volver atrás</a>
+        <button class="btn btn-brand rounded-pill px-4">{{#if isEdit}}Guardar{{else}}Crear{{/if}}</button>
+      </div>
+    </form>
+  </div></div>
+</div></div>

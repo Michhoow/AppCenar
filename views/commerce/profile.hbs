@@ -1,0 +1,22 @@
+{{> pageHeader title="Perfil del comercio" back="/commerce" backLabel="Home"}}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <div class="card panel"><div class="card-body p-4 p-md-5">
+    <form action="/commerce/profile" method="POST" enctype="multipart/form-data" novalidate class="needs-validation">
+      <div class="d-flex align-items-center gap-3 mb-4">
+        {{#if currentCommerce.logo}}<img id="previewLogo" src="{{currentCommerce.logo}}" class="logo-xl" alt="Logo actual">{{else}}<span class="logo-xl logo-ph"><i class="bi bi-shop"></i></span><img id="previewLogo" class="logo-xl d-none" alt="">{{/if}}
+        <div><div class="fw-bold fs-5">{{currentCommerce.name}}</div><div class="text-muted small">@{{currentUser.userName}}</div></div>
+      </div>
+      <div class="row g-3">
+        <div class="col-12"><label class="form-label" for="logo">Logo del comercio <span class="text-muted small">(opcional)</span></label><input type="file" class="form-control" id="logo" name="logo" accept="image/*" data-preview="#previewLogo"></div>
+        <div class="col-sm-6"><label class="form-label" for="openingTime">Hora de apertura</label><input type="time" class="form-control" id="openingTime" name="openingTime" value="{{val 'openingTime' currentCommerce.openingTime}}" required><div class="invalid-feedback">Requerido.</div></div>
+        <div class="col-sm-6"><label class="form-label" for="closingTime">Hora de cierre</label><input type="time" class="form-control" id="closingTime" name="closingTime" value="{{val 'closingTime' currentCommerce.closingTime}}" required><div class="invalid-feedback">Requerido.</div></div>
+        <div class="col-sm-6"><label class="form-label" for="phone">Teléfono</label><input type="tel" class="form-control" id="phone" name="phone" value="{{val 'phone' currentCommerce.phone}}" required><div class="invalid-feedback">Requerido.</div></div>
+        <div class="col-sm-6"><label class="form-label" for="email">Correo</label><input type="email" class="form-control" id="email" name="email" value="{{val 'email' currentUser.email}}" required><div class="invalid-feedback">Escribe un correo válido.</div></div>
+      </div>
+      <div class="d-flex gap-2 justify-content-end mt-4">
+        <a href="/commerce" class="btn btn-outline-dark rounded-pill px-4">Volver atrás</a>
+        <button class="btn btn-brand rounded-pill px-4">Guardar</button>
+      </div>
+    </form>
+  </div></div>
+</div></div>

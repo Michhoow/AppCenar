@@ -1,0 +1,24 @@
+{{> pageHeader title="Mis favoritos" subtitle=(plural favorites.length 'comercio favorito' 'comercios favoritos')}}
+{{#if favorites.length}}
+  <div class="row g-3">
+    {{#each favorites}}
+      <div class="col-sm-6 col-lg-4 col-xl-3">
+        <div class="commerce-card card-lift">
+          <form action="/client/favorites/{{commerce._id}}/remove" method="POST" class="fav-form">
+            <button class="fav-btn is-fav" title="Remover de favoritos" aria-label="Remover de favoritos"><i class="bi bi-heart-fill"></i></button>
+          </form>
+          <a href="/client/commerce/{{commerce._id}}" class="stretched-link-area">
+            {{#if commerce.logo}}<img src="{{commerce.logo}}" class="logo-xl" alt="Logo de {{commerce.name}}">{{else}}<span class="logo-xl logo-ph"><i class="bi bi-shop"></i></span>{{/if}}
+            <div class="fw-bold mt-3">{{commerce.name}}</div>
+            <div class="small text-muted">{{commerce.commerceType.name}}</div>
+          </a>
+          <form action="/client/favorites/{{commerce._id}}/remove" method="POST" class="mt-3 position-relative z-2">
+            <button class="btn btn-sm btn-outline-danger rounded-pill px-3"><i class="bi bi-heartbreak"></i> Remover</button>
+          </form>
+        </div>
+      </div>
+    {{/each}}
+  </div>
+{{else}}
+  {{> empty icon="bi-heart" text="Aún no tienes comercios favoritos." url="/client" label="Explorar comercios"}}
+{{/if}}

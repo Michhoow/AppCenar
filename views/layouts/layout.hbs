@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{#if title}}{{title}} · {{/if}}{{appName}}</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/css/app.css" rel="stylesheet">
+</head>
+<body class="{{#if layoutAuth}}auth-body{{else}}app-body{{/if}}">
+  {{#if layoutAuth}}
+    <main class="auth-wrap">
+      {{{body}}}
+    </main>
+  {{else}}
+    {{#if currentUser}}{{> navbar}}{{else}}<nav class="navbar app-nav"><div class="container"><a class="navbar-brand brand" href="/login"><span class="brand-mark"><i class="bi bi-bag-heart-fill"></i></span>{{appName}}</a></div></nav>{{/if}}
+    <main class="container py-4 py-lg-5">
+      {{> alerts}}
+      {{{body}}}
+    </main>
+    <footer class="app-footer">
+      <div class="container d-flex flex-wrap justify-content-between gap-2">
+        <span><strong>{{appName}}</strong> · Pedidos a domicilio</span>
+        <span>© {{year}} · ITLA</span>
+      </div>
+    </footer>
+  {{/if}}
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<section class="hero-client mb-4 mb-lg-5">
+  <div>
+    <p class="eyebrow mb-1">Hola, {{currentUser.firstName}} 👋</p>
+    <h1 class="display-6 fw-bold mb-2">¿Qué se te antoja hoy?</h1>
+    <p class="text-muted mb-0">Elige un tipo de comercio para ver los que tenemos disponibles.</p>
+  </div>
+</section>
+{{#if types.length}}
+  <div class="row g-3 g-lg-4">
+    {{#each types}}
+      <div class="col-6 col-md-4 col-xl-3">
+        <a href="/client/commerces?type={{_id}}" class="type-card card-lift">
+          <span class="type-icon">{{#if icon}}<img src="{{icon}}" alt="">{{else}}<i class="bi bi-shop"></i>{{/if}}</span>
+          <span class="fw-bold">{{name}}</span>
+          <span class="small text-muted">{{plural count 'comercio' 'comercios'}}</span>
+        </a>
+      </div>
+    {{/each}}
+  </div>
+{{else}}
+  {{> empty icon="bi-grid" text="Todavía no hay tipos de comercio disponibles."}}
+{{/if}}

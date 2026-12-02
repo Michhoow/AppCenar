@@ -1,0 +1,23 @@
+{{> pageHeader title="Tipos de comercio" actionUrl="/admin/commerce-types/create" actionLabel="Crear tipo"}}
+{{#if types.length}}
+  <div class="card panel"><div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 app-table">
+      <thead><tr><th>Icono</th><th>Nombre</th><th>Descripción</th><th class="text-center">Comercios</th><th class="text-end">Acciones</th></tr></thead>
+      <tbody>
+        {{#each types}}
+          <tr>
+            <td>{{#if icon}}<span class="type-icon type-icon-sm"><img src="{{icon}}" alt=""></span>{{/if}}</td>
+            <td class="fw-semibold">{{name}}</td><td class="text-muted">{{description}}</td>
+            <td class="text-center"><span class="badge rounded-pill text-bg-light border">{{commerceCount}}</span></td>
+            <td class="text-end text-nowrap">
+              <a href="/admin/commerce-types/{{_id}}/edit" class="btn btn-sm btn-outline-dark rounded-pill"><i class="bi bi-pencil"></i> Editar</a>
+              <a href="/admin/commerce-types/{{_id}}/delete" class="btn btn-sm btn-outline-danger rounded-pill"><i class="bi bi-trash"></i> Eliminar</a>
+            </td>
+          </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div></div>
+{{else}}
+  {{> empty icon="bi-grid" text="No hay tipos de comercio." url="/admin/commerce-types/create" label="Crear tipo de comercio"}}
+{{/if}}

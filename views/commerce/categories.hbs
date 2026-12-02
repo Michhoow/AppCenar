@@ -1,0 +1,22 @@
+{{> pageHeader title="Mantenimiento de categorías" actionUrl="/commerce/categories/create" actionLabel="Crear categoría"}}
+{{#if categories.length}}
+  <div class="card panel"><div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 app-table">
+      <thead><tr><th>Nombre</th><th>Descripción</th><th class="text-center">Productos</th><th class="text-end">Acciones</th></tr></thead>
+      <tbody>
+        {{#each categories}}
+          <tr>
+            <td class="fw-semibold">{{name}}</td><td class="text-muted">{{description}}</td>
+            <td class="text-center"><span class="badge rounded-pill text-bg-light border">{{productCount}}</span></td>
+            <td class="text-end text-nowrap">
+              <a href="/commerce/categories/{{_id}}/edit" class="btn btn-sm btn-outline-dark rounded-pill"><i class="bi bi-pencil"></i> Editar</a>
+              <a href="/commerce/categories/{{_id}}/delete" class="btn btn-sm btn-outline-danger rounded-pill"><i class="bi bi-trash"></i> Eliminar</a>
+            </td>
+          </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div></div>
+{{else}}
+  {{> empty icon="bi-tags" text="No has creado categorías." url="/commerce/categories/create" label="Crear categoría"}}
+{{/if}}

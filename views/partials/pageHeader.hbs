@@ -1,0 +1,8 @@
+<div class="page-header d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+  <div>
+    {{#if back}}<a href="{{back}}" class="back-link"><i class="bi bi-arrow-left"></i> {{#if backLabel}}{{backLabel}}{{else}}Volver{{/if}}</a>{{/if}}
+    <h1 class="page-title">{{title}}</h1>
+    {{#if subtitle}}<p class="text-muted mb-0">{{subtitle}}</p>{{/if}}
+  </div>
+  {{#if actionUrl}}<a href="{{actionUrl}}" class="btn btn-brand rounded-pill px-4"><i class="bi bi-plus-lg"></i> {{actionLabel}}</a>{{/if}}
+</div>

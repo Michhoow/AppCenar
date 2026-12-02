@@ -1,0 +1,69 @@
+<div class="commerce-banner mb-4">
+  <a href="/client/commerces?type={{commerce.commerceType._id}}" class="back-link"><i class="bi bi-arrow-left"></i> Volver a {{commerce.commerceType.name}}</a>
+  <div class="d-flex align-items-center gap-3">
+    {{#if commerce.logo}}<img src="{{commerce.logo}}" class="logo-lg" alt="">{{else}}<span class="logo-lg logo-ph"><i class="bi bi-shop"></i></span>{{/if}}
+    <div class="flex-grow-1">
+      <h1 class="page-title mb-1">{{commerce.name}}</h1>
+      <div class="small text-muted"><i class="bi bi-clock"></i> {{time commerce.openingTime}} – {{time commerce.closingTime}} · <i class="bi bi-telephone"></i> {{commerce.phone}}</div>
+    </div>
+    <form action="/client/favorites/{{commerce._id}}/toggle" method="POST">
+      <button class="fav-btn fav-btn-static {{#if isFavorite}}is-fav{{/if}}" title="Favorito" aria-label="Favorito"><i class="bi {{#if isFavorite}}bi-heart-fill{{else}}bi-heart{{/if}}"></i></button>
+    </form>
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    {{#if groups.length}}
+      <nav class="category-pills mb-3">{{#each groups}}<a href="#cat-{{_id}}" class="pill">{{name}}</a>{{/each}}</nav>
+      {{#each groups}}
+        <section id="cat-{{_id}}" class="mb-4 scroll-mt">
+          <h2 class="h5 fw-bold mb-1">{{name}}</h2>
+          <p class="small text-muted mb-3">{{description}}</p>
+          <div class="vstack gap-3">
+            {{#each products}}
+              <article class="product-row" id="producto-{{_id}}">
+                {{#if image}}<img src="{{image}}" class="product-img" alt="{{name}}">{{else}}<span class="product-img logo-ph"><i class="bi bi-image"></i></span>{{/if}}
+                <div class="flex-grow-1 min-w-0">
+                  <h3 class="h6 fw-bold mb-1">{{name}}</h3>
+                  <p class="small text-muted mb-2 clamp-2">{{description}}</p>
+                  <div class="fw-bold text-brand">{{money price}}</div>
+                </div>
+                <div class="align-self-center">
+                  {{#if inCart}}
+                    <span class="badge rounded-pill text-bg-light border"><i class="bi bi-check2"></i> Agregado</span>
+                  {{else}}
+                    <form action="/client/commerce/{{../../commerce._id}}/cart/add/{{_id}}" method="POST"><button class="btn btn-brand btn-sm rounded-pill px-3"><i class="bi bi-plus-lg"></i> Agregar</button></form>
+                  {{/if}}
+                </div>
+              </article>
+            {{/each}}
+          </div>
+        </section>
+      {{/each}}
+    {{else}}
+      {{> empty icon="bi-box-seam" text="Este comercio aún no tiene productos."}}
+    {{/if}}
+  </div>
+  <div class="col-lg-4">
+    <aside class="card panel cart-panel">
+      <div class="card-body p-4">
+        <h2 class="h5 fw-bold mb-3"><i class="bi bi-bag"></i> Mi pedido</h2>
+        {{#if cart.items.length}}
+          <ul class="list-unstyled cart-list mb-3">
+            {{#each cart.items}}
+              <li class="d-flex align-items-center gap-2">
+                <span class="flex-grow-1 small fw-semibold">{{name}}</span>
+                <span class="small">{{money price}}</span>
+                <form action="/client/commerce/{{../commerce._id}}/cart/remove/{{_id}}" method="POST"><button class="btn btn-sm btn-link text-danger p-0 ms-1" title="Quitar" aria-label="Quitar {{name}}"><i class="bi bi-x-circle-fill"></i></button></form>
+              </li>
+            {{/each}}
+          </ul>
+          <div class="d-flex justify-content-between fw-bold fs-5 border-top pt-3 mb-3"><span>Subtotal</span><span>{{money cart.subtotal}}</span></div>
+          <a href="/client/commerce/{{commerce._id}}/checkout" class="btn btn-brand btn-lg w-100 rounded-pill">Continuar <i class="bi bi-arrow-right"></i></a>
+        {{else}}
+          <p class="text-muted small mb-0">Agrega productos del catálogo para armar tu pedido.</p>
+        {{/if}}
+      </div>
+    </aside>
+  </div>
+</div>

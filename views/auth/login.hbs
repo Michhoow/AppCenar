@@ -1,0 +1,31 @@
+<div class="auth-grid">
+  {{> authAside}}
+  <section class="auth-panel">
+    <div class="auth-card">
+      <a href="/login" class="brand d-lg-none mb-4"><span class="brand-mark"><i class="bi bi-bag-heart-fill"></i></span>{{appName}}</a>
+      <h1 class="h3 fw-bold mb-1">Iniciar sesión</h1>
+      <p class="text-muted mb-4">Bienvenido de vuelta. Ingresa con tu usuario o correo.</p>
+      {{> alerts}}
+      <form action="/login" method="POST" novalidate class="needs-validation">
+        <div class="mb-3">
+          <label for="userNameOrEmail" class="form-label">Correo o nombre de usuario</label>
+          <input type="text" class="form-control form-control-lg" id="userNameOrEmail" name="userNameOrEmail" value="{{val 'userNameOrEmail'}}" required autofocus autocomplete="username">
+          <div class="invalid-feedback">El correo o nombre de usuario es requerido.</div>
+        </div>
+        <div class="mb-2">
+          <label for="password" class="form-label">Contraseña</label>
+          <input type="password" class="form-control form-control-lg" id="password" name="password" required autocomplete="current-password">
+          <div class="invalid-feedback">La contraseña es requerida.</div>
+        </div>
+        <div class="text-end mb-4"><a href="/forgot-password" class="small link-brand">¿Olvidaste tu contraseña?</a></div>
+        <button class="btn btn-brand btn-lg w-100 rounded-pill">Iniciar sesión</button>
+      </form>
+      <div class="divider"><span>¿No tienes cuenta?</span></div>
+      <div class="row g-2">
+        <div class="col-sm-6"><a href="/register" class="btn btn-outline-dark w-100 rounded-pill"><i class="bi bi-person-plus"></i> Cliente o delivery</a></div>
+        <div class="col-sm-6"><a href="/register-commerce" class="btn btn-outline-dark w-100 rounded-pill"><i class="bi bi-shop"></i> Comercio</a></div>
+      </div>
+      <a href="/forgot-password" class="btn btn-link w-100 mt-2 link-secondary small">Restablecer contraseña</a>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,57 @@
+{{> pageHeader title="Dashboard" subtitle="Resumen general del sistema"}}
+<div class="row g-3 g-lg-4">
+  <div class="col-md-6 col-xl-4">
+    <div class="metric-card metric-brand">
+      <div class="metric-icon"><i class="bi bi-receipt"></i></div>
+      <div class="metric-label">Pedidos</div>
+      <div class="d-flex gap-4 align-items-end">
+        <div><div class="metric-value">{{metrics.orders.total}}</div><div class="metric-sub">Desde el inicio</div></div>
+        <div><div class="metric-value metric-value-sm">{{metrics.orders.today}}</div><div class="metric-sub">Hoy</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6 col-xl-4">
+    <div class="metric-card">
+      <div class="metric-icon"><i class="bi bi-shop"></i></div>
+      <div class="metric-label">Comercios</div>
+      <div class="d-flex gap-4 align-items-end">
+        <div><div class="metric-value text-success">{{metrics.commerces.active}}</div><div class="metric-sub">Activos</div></div>
+        <div><div class="metric-value metric-value-sm text-secondary">{{metrics.commerces.inactive}}</div><div class="metric-sub">Inactivos</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6 col-xl-4">
+    <div class="metric-card">
+      <div class="metric-icon"><i class="bi bi-people"></i></div>
+      <div class="metric-label">Clientes</div>
+      <div class="d-flex gap-4 align-items-end">
+        <div><div class="metric-value text-success">{{metrics.clients.active}}</div><div class="metric-sub">Activos</div></div>
+        <div><div class="metric-value metric-value-sm text-secondary">{{metrics.clients.inactive}}</div><div class="metric-sub">Inactivos</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6 col-xl-4">
+    <div class="metric-card">
+      <div class="metric-icon"><i class="bi bi-bicycle"></i></div>
+      <div class="metric-label">Deliveries</div>
+      <div class="d-flex gap-4 align-items-end">
+        <div><div class="metric-value text-success">{{metrics.deliveries.active}}</div><div class="metric-sub">Activos</div></div>
+        <div><div class="metric-value metric-value-sm text-secondary">{{metrics.deliveries.inactive}}</div><div class="metric-sub">Inactivos</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6 col-xl-4">
+    <div class="metric-card">
+      <div class="metric-icon"><i class="bi bi-box-seam"></i></div>
+      <div class="metric-label">Productos</div>
+      <div><div class="metric-value">{{metrics.products.total}}</div><div class="metric-sub">Creados en el sistema</div></div>
+    </div>
+  </div>
+  <div class="col-md-6 col-xl-4">
+    <a href="/api-docs" class="metric-card metric-link" target="_blank" rel="noopener">
+      <div class="metric-icon"><i class="bi bi-braces"></i></div>
+      <div class="metric-label">API REST</div>
+      <div class="fw-semibold">Documentación Swagger <i class="bi bi-box-arrow-up-right small"></i></div>
+    </a>
+  </div>
+</div>
