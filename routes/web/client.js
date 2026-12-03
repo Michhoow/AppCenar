@@ -10,6 +10,7 @@ router.post('/favorites/:commerceId/toggle', c.toggleFavorite);
 
 router.get('/commerce/:id', c.catalog);
 router.post('/commerce/:id/cart/add/:productId', c.addToCart);
+router.post('/commerce/:id/cart/decrease/:productId', c.decreaseCart);
 router.post('/commerce/:id/cart/remove/:productId', c.removeFromCart);
 router.get('/commerce/:id/checkout', c.checkout);
 router.post('/commerce/:id/checkout', c.placeOrder);

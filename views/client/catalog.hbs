@@ -30,7 +30,7 @@
                 </div>
                 <div class="align-self-center">
                   {{#if inCart}}
-                    <span class="badge rounded-pill text-bg-light border"><i class="bi bi-check2"></i> Agregado</span>
+                    {{> qtyStepper commerceId=../../commerce._id productId=_id quantity=quantity atMax=atMax}}
                   {{else}}
                     <form action="/client/commerce/{{../../commerce._id}}/cart/add/{{_id}}" method="POST"><button class="btn btn-brand btn-sm rounded-pill px-3"><i class="bi bi-plus-lg"></i> Agregar</button></form>
                   {{/if}}
@@ -51,14 +51,19 @@
         {{#if cart.items.length}}
           <ul class="list-unstyled cart-list mb-3">
             {{#each cart.items}}
-              <li class="d-flex align-items-center gap-2">
-                <span class="flex-grow-1 small fw-semibold">{{name}}</span>
-                <span class="small">{{money price}}</span>
-                <form action="/client/commerce/{{../commerce._id}}/cart/remove/{{_id}}" method="POST"><button class="btn btn-sm btn-link text-danger p-0 ms-1" title="Quitar" aria-label="Quitar {{name}}"><i class="bi bi-x-circle-fill"></i></button></form>
+              <li>
+                <div class="d-flex justify-content-between gap-2">
+                  <span class="small fw-semibold">{{name}}</span>
+                  <span class="small fw-semibold text-nowrap">{{money lineTotal}}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-1">
+                  <span class="small text-muted">{{money price}} c/u</span>
+                  {{> qtyStepper commerceId=../commerce._id productId=_id quantity=quantity atMax=atMax small=true}}
+                </div>
               </li>
             {{/each}}
           </ul>
-          <div class="d-flex justify-content-between fw-bold fs-5 border-top pt-3 mb-3"><span>Subtotal</span><span>{{money cart.subtotal}}</span></div>
+          <div class="d-flex justify-content-between align-items-end border-top pt-3 mb-3"><div><div class="fw-bold fs-5">Subtotal</div><div class="small text-muted">({{plural cart.count 'producto' 'productos'}})</div></div><span class="fw-bold fs-5 text-nowrap">{{money cart.subtotal}}</span></div>
           <a href="/client/commerce/{{commerce._id}}/checkout" class="btn btn-brand btn-lg w-100 rounded-pill">Continuar <i class="bi bi-arrow-right"></i></a>
         {{else}}
           <p class="text-muted small mb-0">Agrega productos del catálogo para armar tu pedido.</p>

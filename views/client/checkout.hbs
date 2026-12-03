@@ -1,7 +1,7 @@
 {{> pageHeader title="Confirmar pedido" back=(concat "/client/commerce/" commerce._id) backLabel="Volver al catálogo"}}
-<form action="/client/commerce/{{commerce._id}}/checkout" method="POST" id="checkoutForm">
 <div class="row g-4">
   <div class="col-lg-7">
+    <form action="/client/commerce/{{commerce._id}}/checkout" method="POST" id="checkoutForm">
     <h2 class="h5 fw-bold mb-3">Selecciona la dirección de entrega</h2>
     {{#if addresses.length}}
       <div class="vstack gap-2">
@@ -19,6 +19,7 @@
         <a href="/client/addresses/create" class="btn btn-sm btn-dark rounded-pill">Crear dirección</a>
       </div>
     {{/if}}
+    </form>
   </div>
   <div class="col-lg-5">
     <aside class="card panel">
@@ -28,15 +29,20 @@
           <div class="fw-bold fs-5">{{commerce.name}}</div>
         </div>
         <ul class="list-unstyled small mb-3 cart-list">
-          {{#each cart.items}}<li class="d-flex justify-content-between"><span>{{name}}</span><span>{{money price}}</span></li>{{/each}}
+          {{#each cart.items}}
+            <li class="d-flex justify-content-between align-items-center gap-2">
+              <span class="flex-grow-1">{{name}}<br><span class="text-muted">{{money price}} c/u</span></span>
+              {{> qtyStepper commerceId=../commerce._id productId=_id quantity=quantity atMax=atMax small=true from="checkout"}}
+              <span class="fw-semibold text-nowrap" style="min-width:90px;text-align:right">{{money lineTotal}}</span>
+            </li>
+          {{/each}}
         </ul>
         <div class="d-flex justify-content-between mb-2"><span class="text-muted">Subtotal</span><span>{{money totals.subtotal}}</span></div>
         <div class="d-flex justify-content-between mb-2"><span class="text-muted">ITBIS ({{totals.itbisPercentage}}%)</span><span>{{money totals.itbisAmount}}</span></div>
         <div class="d-flex justify-content-between fw-bold fs-4 border-top pt-3 mb-3"><span>Total</span><span class="text-brand">{{money totals.total}}</span></div>
-        <button type="submit" class="btn btn-brand btn-lg w-100 rounded-pill" id="orderBtn" disabled>Pedir</button>
+        <button type="submit" form="checkoutForm" class="btn btn-brand btn-lg w-100 rounded-pill" id="orderBtn" disabled>Pedir</button>
         <a href="/client/commerce/{{commerce._id}}" class="btn btn-outline-dark w-100 rounded-pill mt-2">Volver al catálogo</a>
       </div>
     </aside>
   </div>
 </div>
-</form>

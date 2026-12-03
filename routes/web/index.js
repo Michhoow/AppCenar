@@ -12,6 +12,7 @@ router.get('/login', redirectIfAuthenticated, auth.loginForm);
 router.post('/login', redirectIfAuthenticated, v.login, validateWeb, auth.login);
 router.get('/register', redirectIfAuthenticated, auth.registerForm);
 router.post('/register', redirectIfAuthenticated, single('profileImage'), v.registerUser({ withRole: true }), validateWeb, auth.register);
+router.get('/register/success', redirectIfAuthenticated, auth.registered);
 router.get('/register-commerce', redirectIfAuthenticated, auth.registerCommerceForm);
 router.post('/register-commerce', redirectIfAuthenticated, single('logo'), v.registerCommerce, validateWeb, auth.registerCommerce);
 router.get('/activate/:token', auth.activate);

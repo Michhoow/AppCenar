@@ -167,3 +167,13 @@ body { font-family: var(--bs-body-font-family); color: var(--ink); }
 .app-nav .nav-link { white-space: nowrap; }
 .app-nav .lh-sm { white-space: nowrap; }
 .app-nav .btn { white-space: nowrap; }
+.success-icon { width: 84px; height: 84px; border-radius: 50%; background: #dff5e7; color: #17713b; display: grid; place-items: center; font-size: 2.6rem; }
+.qty-stepper { display: inline-flex; align-items: center; gap: .15rem; background: var(--brand-50); border-radius: 999px; padding: .2rem; }
+.qty-stepper form { margin: 0; }
+.qty-stepper button { width: 32px; height: 32px; border-radius: 50%; border: 0; background: #fff; color: var(--brand); display: grid; place-items: center; font-size: 1rem; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.qty-stepper button:hover { background: var(--brand); color: #fff; }
+.qty-stepper button:disabled { opacity: .4; pointer-events: none; }
+.qty-stepper .qty { min-width: 28px; text-align: center; font-weight: 700; }
+.qty-stepper-sm button { width: 26px; height: 26px; font-size: .85rem; }
+.qty-stepper-sm .qty { min-width: 22px; font-size: .9rem; }
+.btn-loading { pointer-events: none; opacity: .85; }

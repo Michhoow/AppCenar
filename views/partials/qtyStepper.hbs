@@ -1,0 +1,9 @@
+<div class="qty-stepper {{#if small}}qty-stepper-sm{{/if}}">
+  <form action="/client/commerce/{{commerceId}}/cart/decrease/{{productId}}{{#if from}}?from={{from}}{{/if}}" method="POST">
+    <button type="submit" title="{{#if (eq quantity 1)}}Quitar{{else}}Uno menos{{/if}}" aria-label="Uno menos"><i class="bi {{#if (eq quantity 1)}}bi-trash3{{else}}bi-dash-lg{{/if}}"></i></button>
+  </form>
+  <span class="qty" aria-label="Cantidad">{{quantity}}</span>
+  <form action="/client/commerce/{{commerceId}}/cart/add/{{productId}}{{#if from}}?from={{from}}{{/if}}" method="POST">
+    <button type="submit" title="Uno más" aria-label="Uno más" {{#if atMax}}disabled{{/if}}><i class="bi bi-plus-lg"></i></button>
+  </form>
+</div>

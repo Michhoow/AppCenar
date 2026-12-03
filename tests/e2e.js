@@ -84,7 +84,7 @@ async function step(name, fn) {
     assert.equal((await api('POST', '/api/admin/commerce-types', { token: adminToken, form: { name: 'Sin icono' } })).status, 400);
   });
   await step('Registro de cliente: inactivo + correo, 409 duplicado, 400 contraseñas distintas', async () => {
-    const form = { firstName: 'Ana', lastName: 'Pérez', userName: 'ana', email: 'ana@test.com', password: 'Secreta1', confirmPassword: 'Secreta1', phone: '809', profileImage: svg() };
+    const form = { firstName: 'Ana', lastName: 'Pérez', userName: 'ana', email: 'ana@test.com', password: 'Secreta1', confirmPassword: 'Secreta1', phone: '8095551234', profileImage: svg() };
     const r = await api('POST', '/api/auth/register-client', { form });
     assert.equal(r.status, 201, JSON.stringify(r.data)); assert.equal(r.data.user.isActive, false); clientId = r.data.user.id;
     assert.equal((await api('POST', '/api/auth/register-client', { form: { ...form, profileImage: svg() } })).status, 409);
@@ -101,9 +101,9 @@ async function step(name, fn) {
     clientToken = await login('ana@test.com', 'Secreta1'); assert.ok(clientToken);
   });
   await step('Registro de delivery (disponible) y de comercio (User + Commerce)', async () => {
-    const d = await api('POST', '/api/auth/register-delivery', { form: { firstName: 'Luis', lastName: 'D', userName: 'luisd', email: 'luis@test.com', password: 'Secreta1', confirmPassword: 'Secreta1', phone: '809', profileImage: svg() } });
+    const d = await api('POST', '/api/auth/register-delivery', { form: { firstName: 'Luis', lastName: 'D', userName: 'luisd', email: 'luis@test.com', password: 'Secreta1', confirmPassword: 'Secreta1', phone: '8095551234', profileImage: svg() } });
     assert.equal(d.status, 201); assert.equal(d.data.user.isAvailable, true);
-    const c = await api('POST', '/api/auth/register-commerce', { form: { userName: 'helados', email: 'helados@test.com', password: 'Secreta1', confirmPassword: 'Secreta1', name: 'Helados Fríos', phone: '809', openingTime: '09:00', closingTime: '21:00', commerceTypeId: typeId, logo: svg() } });
+    const c = await api('POST', '/api/auth/register-commerce', { form: { userName: 'helados', email: 'helados@test.com', password: 'Secreta1', confirmPassword: 'Secreta1', name: 'Helados Fríos', phone: '8095551234', openingTime: '09:00', closingTime: '21:00', commerceTypeId: typeId, logo: svg() } });
     assert.equal(c.status, 201, JSON.stringify(c.data)); newCommerceId = c.data.commerce.id;
     assert.equal((await api('PATCH', `/api/admin/users/${d.data.user.id}/status`, { token: adminToken, json: { isActive: true } })).status, 200);
     assert.equal((await api('PATCH', `/api/admin/users/${c.data.user.id}/status`, { token: adminToken, json: { isActive: true } })).status, 200);
@@ -113,9 +113,11 @@ async function step(name, fn) {
   await step('Account /me según rol (commerce trae commerce, delivery trae isAvailable) y PATCH', async () => {
     const c = await api('GET', '/api/account/me', { token: commerceToken }); assert.equal(c.data.commerce.name, 'Helados Fríos');
     const d = await api('GET', '/api/account/me', { token: deliveryToken }); assert.equal(d.data.isAvailable, true);
-    const u = await api('PATCH', '/api/account/me', { token: clientToken, form: { firstName: 'Ana María', lastName: 'Pérez', phone: '829' } });
+    const u = await api('PATCH', '/api/account/me', { token: clientToken, form: { firstName: 'Ana María', lastName: 'Pérez', phone: '829-555-1234' } });
     assert.equal(u.status, 200); assert.equal(u.data.firstName, 'Ana María');
     assert.equal((await api('PATCH', '/api/account/me', { token: commerceToken, form: { phone: '1' } })).status, 400);
+    assert.equal((await api('PATCH', '/api/account/me', { token: clientToken, form: { firstName: 'A', lastName: 'B', phone: '7945564644' } })).status, 400);
+    assert.equal((await User.findById(clientId)).phone, '829-555-1234');
   });
   await step('Commerce: categorías y productos (dueño, imagen requerida al crear)', async () => {
     const cat = await api('POST', '/api/categories', { token: commerceToken, json: { name: 'Conos', description: 'Helado en cono' } });
@@ -207,7 +209,7 @@ async function step(name, fn) {
     assert.equal(cm.data.data[0].orderCount, 2);
   });
   await step('Admin: crear/editar admins; el admin por defecto y el propio no se modifican', async () => {
-    const a = await api('POST', '/api/admin/users/admins', { token: adminToken, json: { firstName: 'Juan', lastName: 'Pérez', userName: 'juan.admin', email: 'juan@test.com', password: 'Secreta1', confirmPassword: 'Secreta1', phone: '809' } });
+    const a = await api('POST', '/api/admin/users/admins', { token: adminToken, json: { firstName: 'Juan', lastName: 'Pérez', userName: 'juan.admin', email: 'juan@test.com', password: 'Secreta1', confirmPassword: 'Secreta1', phone: '8095551234' } });
     assert.equal(a.status, 201);
     const juan = await login('juan.admin', 'Secreta1');
     const def = await User.findOne({ isDefault: true });
@@ -228,6 +230,8 @@ async function step(name, fn) {
     assert.equal((await api('POST', '/api/auth/forgot-password', { json: { userNameOrEmail: 'ana' } })).status, 200);
     const { resetToken } = await User.findOne({ userName: 'ana' }).lean();
     assert.equal((await api('POST', '/api/auth/reset-password', { json: { token: resetToken, password: 'Nueva123', confirmPassword: 'x' } })).status, 400);
+    const same = await api('POST', '/api/auth/reset-password', { json: { token: resetToken, password: 'Secreta1', confirmPassword: 'Secreta1' } });
+    assert.equal(same.status, 400); assert.match(same.data.message, /igual a la anterior/);
     assert.equal((await api('POST', '/api/auth/reset-password', { json: { token: resetToken, password: 'Nueva123', confirmPassword: 'Nueva123' } })).status, 200);
     assert.equal((await api('POST', '/api/auth/reset-password', { json: { token: resetToken, password: 'Nueva123', confirmPassword: 'Nueva123' } })).status, 400);
     assert.ok(await login('ana', 'Nueva123'));
@@ -279,9 +283,11 @@ async function step(name, fn) {
     const [p1, p2] = await Product.find({ commerce: pizzeria._id }).limit(2);
     await client.post(`/client/commerce/${pizzeria._id}/cart/add/${p1._id}`);
     await client.post(`/client/commerce/${pizzeria._id}/cart/add/${p2._id}`);
-    await client.post(`/client/commerce/${pizzeria._id}/cart/add/${p2._id}`); // repetido: no se duplica
+    await client.post(`/client/commerce/${pizzeria._id}/cart/add/${p2._id}`); // p2 x2
+    await client.post(`/client/commerce/${pizzeria._id}/cart/add/${p2._id}`); // p2 x3
+    await client.post(`/client/commerce/${pizzeria._id}/cart/decrease/${p2._id}`); // p2 x2
     const cat = await client.get(`/client/commerce/${pizzeria._id}`);
-    assert.equal((cat.html.match(/Agregado/g) || []).length, 2);
+    assert.match(cat.html, /\(3 productos\)/);
     const co = await client.get(`/client/commerce/${pizzeria._id}/checkout`); assert.match(co.html, /ITBIS \(18%\)/);
     const me = await User.findOne({ userName: 'cliente' });
     const addr = await require('../models').Address.findOne({ client: me._id });
@@ -290,7 +296,8 @@ async function step(name, fn) {
     assert.equal(r.location, '/client');
     const o = await Order.findOne({ client: me._id }).sort({ createdAt: -1 });
     assert.equal(await Order.countDocuments({ client: me._id }), before + 1);
-    assert.equal(o.subtotal, p1.price + p2.price); assert.equal(o.total, Math.round((o.subtotal * 1.18) * 100) / 100);
+    assert.equal(o.subtotal, p1.price + p2.price * 2);
+    assert.equal(o.items.find((i) => String(i.product) === String(p2._id)).quantity, 2); assert.equal(o.total, Math.round((o.subtotal * 1.18) * 100) / 100);
     for (const p of ['/client/profile', '/client/orders', `/client/orders/${o._id}`, '/client/addresses', '/client/addresses/create', `/client/addresses/${addr._id}/edit`, `/client/addresses/${addr._id}/delete`]) {
       assert.equal((await client.get(p)).status, 200, p);
     }
@@ -338,15 +345,19 @@ async function step(name, fn) {
   await step('Registro web + activación por enlace + reset de contraseña', async () => {
     const b = new Browser();
     const fd = new FormData();
-    for (const [k, v] of Object.entries({ firstName: 'Pedro', lastName: 'Web', phone: '809', email: 'pedro@test.com', userName: 'pedroweb', role: 'Client', password: 'Secreta1', confirmPassword: 'Secreta1' })) fd.append(k, v);
+    for (const [k, v] of Object.entries({ firstName: 'Pedro', lastName: 'Web', phone: '809 555 1234', email: 'pedro@test.com', userName: 'pedroweb', role: 'Client', password: 'Secreta1', confirmPassword: 'Secreta1' })) fd.append(k, v);
     fd.append('profileImage', svg(), 'p.svg');
-    const r = await b.req('POST', '/register', fd); assert.equal(r.location, '/login');
-    const u = await User.findOne({ userName: 'pedroweb' }); assert.equal(u.isActive, false);
+    const r = await b.req('POST', '/register', fd); assert.equal(r.location, '/register/success');
+    assert.match((await b.get('/register/success')).html, /pedro@test\.com/);
+    assert.equal((await b.get('/register/success')).location, '/login'); // solo se muestra una vez
+    const u = await User.findOne({ userName: 'pedroweb' }); assert.equal(u.isActive, false); assert.equal(u.phone, '809-555-1234');
     await b.get(`/activate/${u.activationToken}`);
     assert.equal((await User.findById(u._id)).isActive, true);
     await b.post('/forgot-password', { userNameOrEmail: 'pedroweb' });
     const { resetToken } = await User.findById(u._id).lean();
     assert.equal((await b.get(`/reset-password/${resetToken}`)).status, 200);
+    const same = await b.post(`/reset-password/${resetToken}`, { password: 'Secreta1', confirmPassword: 'Secreta1' });
+    assert.match(same.location || '', /reset-password/); assert.ok((await User.findById(u._id).lean()).resetToken, 'el token sigue vigente');
     await b.post(`/reset-password/${resetToken}`, { password: 'Otra1234', confirmPassword: 'Otra1234' });
     assert.equal((await b.get(`/reset-password/${resetToken}`)).location, '/forgot-password');
     const login = await b.post('/login', { userNameOrEmail: 'pedro@test.com', password: 'Otra1234' }); assert.equal(login.location, '/client');

@@ -44,10 +44,14 @@ exports.toggleFavorite = async (req, res) => {
 };
 
 // ---------------- Catálogo + carrito (en sesión) ----------------
+const MAX_QTY = 20;
+
+/** Carrito en sesión: { commerceId, items: { productId: cantidad } } (un comercio a la vez) */
 function getCart(req, commerceId) {
   const cart = req.session.cart;
-  if (!cart || cart.commerceId !== String(commerceId)) return [];
-  return cart.items;
+  if (!cart || cart.commerceId !== String(commerceId)) return {};
+  if (Array.isArray(cart.items)) return Object.fromEntries(cart.items.map((id) => [id, 1])); // formato anterior
+  return { ...cart.items };
 }
 function setCart(req, commerceId, items) {
   req.session.cart = { commerceId: String(commerceId), items };
@@ -61,12 +65,17 @@ async function loadCatalogCommerce(id) {
 }
 
 async function cartDetails(req, commerceId) {
-  const ids = getCart(req, commerceId);
+  const map = getCart(req, commerceId);
+  const ids = Object.keys(map);
   const products = ids.length ? await Product.find({ _id: { $in: ids }, commerce: commerceId, isActive: true }).lean() : [];
   const byId = new Map(products.map((p) => [String(p._id), p]));
-  const items = ids.map((id) => byId.get(id)).filter(Boolean);
-  const subtotal = items.reduce((a, p) => a + p.price, 0);
-  return { items, subtotal };
+  const items = ids.map((id) => byId.get(id)).filter(Boolean).map((p) => {
+    const quantity = map[String(p._id)];
+    return { ...p, quantity, lineTotal: Math.round(p.price * quantity * 100) / 100, atMax: quantity >= MAX_QTY };
+  });
+  const subtotal = items.reduce((a, p) => a + p.price * p.quantity, 0);
+  const count = items.reduce((a, p) => a + p.quantity, 0);
+  return { items, subtotal, count };
 }
 
 exports.catalog = async (req, res) => {
@@ -77,28 +86,51 @@ exports.catalog = async (req, res) => {
     cartDetails(req, commerce._id),
     Favorite.exists({ client: uid(req), commerce: commerce._id }),
   ]);
-  const inCart = new Set(cart.items.map((p) => String(p._id)));
+  const qty = new Map(cart.items.map((p) => [String(p._id), p.quantity]));
   const groups = categories.map((c) => ({
     ...c,
-    products: products.filter((p) => String(p.category) === String(c._id)).map((p) => ({ ...p, inCart: inCart.has(String(p._id)) })),
+    products: products.filter((p) => String(p.category) === String(c._id)).map((p) => {
+      const quantity = qty.get(String(p._id)) || 0;
+      return { ...p, quantity, inCart: quantity > 0, atMax: quantity >= MAX_QTY };
+    }),
   })).filter((g) => g.products.length);
   res.render('client/catalog', { title: commerce.name, commerce, groups, cart, isFavorite: Boolean(isFav) });
 };
 
+const backTo = (req, commerceId, productId) => (req.query.from === 'checkout'
+  ? `/client/commerce/${commerceId}/checkout`
+  : `/client/commerce/${commerceId}${productId ? `#producto-${productId}` : ''}`);
+
+// Agregar uno más (o el primero)
 exports.addToCart = async (req, res) => {
   const commerce = await loadCatalogCommerce(req.params.id);
   const product = await Product.findOne({ _id: req.params.productId, commerce: commerce._id, isActive: true });
   if (!product) throw new AppError(404, 'El producto no existe en este comercio.');
   const items = getCart(req, commerce._id);
-  if (!items.includes(String(product._id))) items.push(String(product._id)); // solo uno de cada producto
+  const id = String(product._id);
+  if ((items[id] || 0) >= MAX_QTY) req.flash('error', `Máximo ${MAX_QTY} unidades por producto.`);
+  else items[id] = (items[id] || 0) + 1;
   setCart(req, commerce._id, items);
-  res.redirect(`/client/commerce/${commerce._id}#producto-${product._id}`);
+  res.redirect(backTo(req, commerce._id, id));
 };
 
-exports.removeFromCart = async (req, res) => {
-  const items = getCart(req, req.params.id).filter((id) => id !== req.params.productId);
+// Quitar uno (si llega a 0 sale del pedido)
+exports.decreaseCart = async (req, res) => {
+  const items = getCart(req, req.params.id);
+  const id = req.params.productId;
+  if (items[id] > 1) items[id] -= 1; else delete items[id];
   setCart(req, req.params.id, items);
-  res.redirect(req.query.from === 'checkout' && items.length ? `/client/commerce/${req.params.id}/checkout` : `/client/commerce/${req.params.id}`);
+  if (req.query.from === 'checkout' && !Object.keys(items).length) return res.redirect(`/client/commerce/${req.params.id}`);
+  res.redirect(backTo(req, req.params.id, id));
+};
+
+// Quitar el producto completo
+exports.removeFromCart = async (req, res) => {
+  const items = getCart(req, req.params.id);
+  delete items[req.params.productId];
+  setCart(req, req.params.id, items);
+  if (req.query.from === 'checkout' && Object.keys(items).length) return res.redirect(`/client/commerce/${req.params.id}/checkout`);
+  res.redirect(`/client/commerce/${req.params.id}`);
 };
 
 exports.checkout = async (req, res) => {
@@ -114,10 +146,10 @@ exports.checkout = async (req, res) => {
 };
 
 exports.placeOrder = async (req, res) => {
-  const ids = getCart(req, req.params.id);
-  if (!ids.length) throw new AppError(400, 'Tu pedido está vacío.');
+  const items = getCart(req, req.params.id);
+  if (!Object.keys(items).length) throw new AppError(400, 'Tu pedido está vacío.');
   if (!req.body.addressId) throw new AppError(400, 'Selecciona una dirección de entrega.');
-  await orderService.createOrder(uid(req), req.body.addressId, ids.map((productId) => ({ productId, quantity: 1 })));
+  await orderService.createOrder(uid(req), req.body.addressId, Object.entries(items).map(([productId, quantity]) => ({ productId, quantity })));
   delete req.session.cart;
   req.flash('success', '¡Pedido realizado! Puedes seguir su estado en "Mis pedidos".');
   res.redirect('/client');

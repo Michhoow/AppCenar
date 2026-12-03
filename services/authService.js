@@ -48,7 +48,7 @@ async function registerUser(data, file, baseUrl) {
       role, profileImage, isActive: false, isAvailable: true,
       activationToken: generateToken(), activationTokenExpires: hoursFromNow(ACTIVATION_HOURS),
     });
-    await emailService.sendActivation(user, baseUrl);
+    emailService.sendActivation(user, baseUrl).catch(() => {}); // no bloquea la respuesta
     return user;
   } catch (err) {
     await fileService.remove(profileImage);
@@ -75,7 +75,7 @@ async function registerCommerce(data, file, baseUrl) {
       user: user._id, name: data.name, description: data.description || '', phone: data.phone, logo,
       openingTime: data.openingTime, closingTime: data.closingTime, commerceType: data.commerceTypeId, isActive: false,
     });
-    await emailService.sendActivation(user, baseUrl);
+    emailService.sendActivation(user, baseUrl).catch(() => {});
     return { user, commerce };
   } catch (err) {
     if (user) await User.deleteOne({ _id: user._id });
@@ -106,7 +106,7 @@ async function forgotPassword(identifier, baseUrl) {
   user.resetToken = generateToken();
   user.resetTokenExpires = hoursFromNow(RESET_HOURS);
   await user.save();
-  await emailService.sendPasswordReset(user, baseUrl);
+  emailService.sendPasswordReset(user, baseUrl).catch(() => {});
   return user;
 }
 
@@ -118,6 +118,7 @@ async function findValidResetUser(token) {
 async function resetPassword(token, password) {
   const user = await findValidResetUser(token);
   if (!user) throw new AppError(400, 'El enlace para restablecer la contraseña es inválido o expiró.');
+  if (await user.comparePassword(password)) throw new AppError(400, 'La nueva contraseña no puede ser igual a la anterior.');
   user.password = password;
   user.resetToken = undefined;               // se invalida el token
   user.resetTokenExpires = undefined;

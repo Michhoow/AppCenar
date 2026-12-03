@@ -15,20 +15,32 @@ const confirmPassword = (field = 'confirmPassword', of = 'password') => body(fie
   .notEmpty().withMessage('Debes confirmar la contraseña.').bail()
   .custom((v, { req }) => v === req.body[of]).withMessage('Las contraseñas no coinciden.');
 const time = (field, label) => required(field, label).bail().matches(TIME).withMessage(`${label} debe tener el formato HH:mm.`);
+// Teléfono dominicano: 809/829/849 + 7 dígitos. Se normaliza a 809-000-0000
+const normalizePhone = (v) => {
+  let d = String(v || '').replace(/\D/g, '');
+  if (d.length === 11 && d.startsWith('1')) d = d.slice(1);
+  return d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` : String(v || '').trim();
+};
+const PHONE_MSG = 'El teléfono debe ser dominicano: 809, 829 u 849 seguido de 7 dígitos (ej. 809-410-0012).';
+const phone = (field = 'phone') => body(field).trim().notEmpty().withMessage('El teléfono es requerido.').bail()
+  .customSanitizer(normalizePhone).matches(/^(809|829|849)-\d{3}-\d{4}$/).withMessage(PHONE_MSG);
+const optionalPhone = (field = 'phone') => body(field).optional({ values: 'falsy' }).trim()
+  .customSanitizer(normalizePhone).matches(/^(809|829|849)-\d{3}-\d{4}$/).withMessage(PHONE_MSG);
 const mongoId = (field, label) => required(field, label).bail().isMongoId().withMessage(`${label} no es válido.`);
 
 module.exports = {
+  normalizePhone,
   login: [required('userNameOrEmail', 'El usuario o correo'), body('password').notEmpty().withMessage('La contraseña es requerida.')],
 
   registerUser: ({ withRole = false } = {}) => [
-    required('firstName', 'El nombre'), required('lastName', 'El apellido'), required('phone', 'El teléfono'),
+    required('firstName', 'El nombre'), required('lastName', 'El apellido'), phone(),
     email(), userName(),
     ...(withRole ? [required('role', 'El rol').bail().isIn([ROLES.CLIENT, ROLES.DELIVERY]).withMessage('El rol debe ser cliente o delivery.')] : []),
     password(), confirmPassword(), fileRequired('profileImage', 'La foto de perfil'),
   ],
 
   registerCommerce: [
-    required('name', 'El nombre del comercio'), optional('description'), required('phone', 'El teléfono'), email(), userName(),
+    required('name', 'El nombre del comercio'), optional('description'), phone(), email(), userName(),
     time('openingTime', 'La hora de apertura'), time('closingTime', 'La hora de cierre'),
     mongoId('commerceTypeId', 'El tipo de comercio'), password(), confirmPassword(), fileRequired('logo', 'El logo del comercio'),
   ],
@@ -37,8 +49,8 @@ module.exports = {
   resetPassword: ({ withToken = false } = {}) => [...(withToken ? [required('token', 'El token')] : []), password(), confirmPassword()],
   confirmEmail: [required('token', 'El token')],
 
-  profilePerson: [required('firstName', 'El nombre'), required('lastName', 'El apellido'), required('phone', 'El teléfono')],
-  profileCommerce: [email(), required('phone', 'El teléfono'), time('openingTime', 'La hora de apertura'), time('closingTime', 'La hora de cierre')],
+  profilePerson: [required('firstName', 'El nombre'), required('lastName', 'El apellido'), phone()],
+  profileCommerce: [email(), phone(), time('openingTime', 'La hora de apertura'), time('closingTime', 'La hora de cierre')],
 
   address: [
     required('label', 'El nombre de la dirección'), required('street', 'La calle'), required('sector', 'El sector'),
@@ -64,12 +76,12 @@ module.exports = {
 
   adminCreate: ({ cedulaRequired = true } = {}) => [
     required('firstName', 'El nombre'), required('lastName', 'El apellido'),
-    cedulaRequired ? required('cedula', 'La cédula') : optional('cedula'), optional('phone'),
+    cedulaRequired ? required('cedula', 'La cédula') : optional('cedula'), optionalPhone(),
     email(), userName(), password(), confirmPassword(),
   ],
   adminUpdate: ({ cedulaRequired = true } = {}) => [
     required('firstName', 'El nombre'), required('lastName', 'El apellido'),
-    cedulaRequired ? required('cedula', 'La cédula') : optional('cedula'), optional('phone'),
+    cedulaRequired ? required('cedula', 'La cédula') : optional('cedula'), optionalPhone(),
     email(), userName(),
     body('password').optional({ values: 'falsy' }).isLength({ min: 6 }).withMessage('La contraseña debe tener al menos 6 caracteres.'),
     body('confirmPassword').custom((v, { req }) => !req.body.password || v === req.body.password).withMessage('Las contraseñas no coinciden.'),

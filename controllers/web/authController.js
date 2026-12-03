@@ -34,9 +34,17 @@ exports.logout = (req, res) => {
 exports.registerForm = (req, res) => res.render('auth/register', { title: 'Registro de cliente o delivery', layoutAuth: true });
 
 exports.register = async (req, res) => {
-  await authService.registerUser(req.body, req.file, baseUrl(req));
-  req.flash('success', 'Cuenta creada. Te enviamos un correo para activarla antes de iniciar sesión.');
-  res.redirect('/login');
+  const user = await authService.registerUser(req.body, req.file, baseUrl(req));
+  req.session.registered = { email: user.email, kind: user.role === 'Delivery' ? 'delivery' : 'cliente' };
+  res.redirect('/register/success');
+};
+
+// Pantalla de confirmación después de registrarse (cliente, delivery o comercio)
+exports.registered = (req, res) => {
+  const info = req.session.registered;
+  if (!info) return res.redirect('/login');
+  delete req.session.registered;
+  res.render('auth/registered', { title: 'Cuenta creada', layoutAuth: true, info });
 };
 
 exports.registerCommerceForm = async (req, res) => {
@@ -45,9 +53,9 @@ exports.registerCommerceForm = async (req, res) => {
 };
 
 exports.registerCommerce = async (req, res) => {
-  await authService.registerCommerce(req.body, req.file, baseUrl(req));
-  req.flash('success', 'Comercio registrado. Revisa tu correo para activar la cuenta.');
-  res.redirect('/login');
+  const { user } = await authService.registerCommerce(req.body, req.file, baseUrl(req));
+  req.session.registered = { email: user.email, kind: 'comercio' };
+  res.redirect('/register/success');
 };
 
 exports.activate = async (req, res) => {
@@ -84,7 +92,13 @@ exports.resetForm = async (req, res) => {
 };
 
 exports.reset = async (req, res) => {
-  await authService.resetPassword(req.params.token, req.body.password);
+  try {
+    await authService.resetPassword(req.params.token, req.body.password);
+  } catch (err) {
+    if (!(err instanceof AppError)) throw err;
+    req.flash('error', err.message);
+    return res.redirect(`/reset-password/${req.params.token}`);
+  }
   req.flash('success', 'Tu contraseña fue cambiada. Inicia sesión con la nueva contraseña.');
   res.redirect('/login');
 };
