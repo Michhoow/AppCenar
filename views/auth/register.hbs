@@ -7,11 +7,14 @@
       <p class="text-muted mb-4">Regístrate como cliente para pedir, o como delivery para repartir.</p>
       {{> alerts}}
       <form action="/register" method="POST" enctype="multipart/form-data" novalidate class="needs-validation">
-        <div class="role-switch mb-4">
-          <input type="radio" class="btn-check" name="role" id="roleClient" value="Client" {{checked (val 'role' 'Client') 'Client'}} required>
-          <label class="role-option" for="roleClient"><i class="bi bi-bag"></i><span><strong>Cliente</strong><small>Quiero hacer pedidos</small></span></label>
-          <input type="radio" class="btn-check" name="role" id="roleDelivery" value="Delivery" {{checked (val 'role') 'Delivery'}} required>
-          <label class="role-option" for="roleDelivery"><i class="bi bi-bicycle"></i><span><strong>Delivery</strong><small>Quiero repartir</small></span></label>
+        <div class="mb-3">
+          <label class="form-label" for="role">¿Con qué rol te quieres registrar?</label>
+          <select class="form-select" id="role" name="role" required>
+            <option value="">Selecciona…</option>
+            <option value="Client" {{selected (val 'role') 'Client'}}>Cliente — quiero hacer pedidos</option>
+            <option value="Delivery" {{selected (val 'role') 'Delivery'}}>Delivery — quiero repartir</option>
+          </select>
+          <div class="invalid-feedback">Selecciona el rol.</div>
         </div>
         <div class="row g-3">
           <div class="col-sm-6"><label class="form-label" for="firstName">Nombre</label><input class="form-control" id="firstName" name="firstName" value="{{val 'firstName'}}" required><div class="invalid-feedback">El nombre es requerido.</div></div>

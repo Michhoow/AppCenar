@@ -177,3 +177,8 @@ body { font-family: var(--bs-body-font-family); color: var(--ink); }
 .qty-stepper-sm button { width: 26px; height: 26px; font-size: .85rem; }
 .qty-stepper-sm .qty { min-width: 22px; font-size: .9rem; }
 .btn-loading { pointer-events: none; opacity: .85; }
+@media (min-width: 1200px) and (max-width: 1499.98px) {
+  .app-nav .nav-link { padding: .4rem .55rem !important; font-size: .86rem; }
+  .app-nav .nav-link .bi { display: none; }
+  .app-nav .brand { font-size: 1.15rem; }
+}

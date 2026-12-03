@@ -38,6 +38,7 @@ const adminBody = (create) => ({ type: 'object', required: ['firstName', 'lastNa
 const personForm = { firstName: str, lastName: str, userName: str, email: str, password: str, confirmPassword: str, phone: str, profileImage: file };
 const personRequired = ['firstName', 'lastName', 'userName', 'email', 'password', 'confirmPassword', 'phone', 'profileImage'];
 const status = q('status', { type: 'string', enum: ['Pending', 'InProgress', 'Completed'] });
+const dates = [q('fromDate', { type: 'string', format: 'date' }, 'Desde (YYYY-MM-DD)'), q('toDate', { type: 'string', format: 'date' }, 'Hasta (YYYY-MM-DD)')];
 
 module.exports = {
   openapi: '3.0.3',
@@ -77,12 +78,12 @@ module.exports = {
     '/api/commerce/{commerceId}/catalog': { get: op('Commerce catalog', 'Catálogo agrupado por categorías (Client)', { params: [pathId('commerceId')], responses: { 200: R('OK'), ...pick(401, 403, 404) } }) },
 
     '/api/orders': { post: op('Orders - Client', 'Crear pedido (Pending)', { body: json({ type: 'object', required: ['addressId', 'items'], properties: { addressId: str, items: { type: 'array', minItems: 1, items: { type: 'object', required: ['productId', 'quantity'], properties: { productId: str, quantity: { type: 'integer', minimum: 1 } } } } } }), responses: { 201: R('Created'), ...pick(400, 401, 403, 404) } }) },
-    '/api/orders/my-orders': { get: op('Orders - Client', 'Mis pedidos', { params: listQuery([status]), responses: { 200: R('OK', paged(ref('OrderSummary'))), ...pick(401, 403) } }) },
+    '/api/orders/my-orders': { get: op('Orders - Client', 'Mis pedidos (search: nombre del comercio o producto)', { params: listQuery([status, q('commerceId', str), ...dates]), responses: { 200: R('OK', paged(ref('OrderSummary'))), ...pick(401, 403) } }) },
     '/api/orders/my-orders/{id}': { get: op('Orders - Client', 'Detalle de mi pedido', { params: [pathId()], responses: { 200: R('OK'), ...pick(401, 403, 404) } }) },
-    '/api/orders/commerce': { get: op('Orders - Commerce', 'Pedidos del comercio (recientes primero)', { params: listQuery([status]), responses: { 200: R('OK', paged(ref('OrderSummary'))), ...pick(401, 403) } }) },
+    '/api/orders/commerce': { get: op('Orders - Commerce', 'Pedidos del comercio (recientes primero)', { params: listQuery([status, ...dates]), responses: { 200: R('OK', paged(ref('OrderSummary'))), ...pick(401, 403) } }) },
     '/api/orders/commerce/{id}': { get: op('Orders - Commerce', 'Detalle de pedido del comercio (incluye canAssignDelivery)', { params: [pathId()], responses: { 200: R('OK'), ...pick(401, 403, 404) } }) },
     '/api/orders/{id}/assign-delivery': { patch: op('Orders - Commerce', 'Asignar delivery automáticamente', { params: [pathId()], responses: { 200: R('OK'), ...pick(400, 401, 403, 404), 409: R('No hay delivery disponible', ref('Error')) } }) },
-    '/api/orders/delivery': { get: op('Orders - Delivery', 'Pedidos asignados al delivery', { params: listQuery([status]), responses: { 200: R('OK', paged(ref('OrderSummary'))), ...pick(401, 403) } }) },
+    '/api/orders/delivery': { get: op('Orders - Delivery', 'Pedidos asignados al delivery', { params: listQuery([status, ...dates]), responses: { 200: R('OK', paged(ref('OrderSummary'))), ...pick(401, 403) } }) },
     '/api/orders/delivery/{id}': { get: op('Orders - Delivery', 'Detalle (dirección solo si InProgress)', { params: [pathId()], responses: { 200: R('OK'), ...pick(401, 403, 404) } }) },
     '/api/orders/{id}/complete': { patch: op('Orders - Delivery', 'Completar pedido y liberar delivery', { params: [pathId()], responses: { 200: R('OK'), ...pick(400, 401, 403, 404) } }) },
 
@@ -97,7 +98,7 @@ module.exports = {
     },
 
     '/api/favorites': {
-      get: op('Favorites', 'Mis favoritos', { params: listQuery(), responses: { 200: R('OK'), ...pick(401, 403) } }),
+      get: op('Favorites', 'Mis favoritos', { params: listQuery([q('commerceTypeId', str)]), responses: { 200: R('OK'), ...pick(401, 403) } }),
       post: op('Favorites', 'Agregar favorito', { body: json({ type: 'object', required: ['commerceId'], properties: { commerceId: str } }), responses: { 201: R('Created'), ...pick(400, 401, 403, 404, 409) } }),
     },
     '/api/favorites/{commerceId}': { delete: op('Favorites', 'Remover favorito', { params: [pathId('commerceId')], responses: { 204: R('No Content'), ...pick(401, 403, 404) } }) },
@@ -133,18 +134,18 @@ module.exports = {
     '/api/admin/users/admins/{id}': { put: op('Admin Users', 'Actualizar administrador', { params: [pathId()], body: json(adminBody(false)), responses: { 200: R('OK'), ...pick(400, 401, 403, 404, 409) } }) },
     '/api/admin/users/{id}/status': { patch: op('Admin Users', 'Activar / inactivar usuario', { params: [pathId()], body: json({ type: 'object', required: ['isActive'], properties: { isActive: { type: 'boolean', example: true } } }), responses: { 200: R('OK'), ...pick(400, 401, 403, 404) } }) },
 
-    '/api/configurations': { get: op('Configurations', 'Listar configuraciones', { responses: { 200: R('OK'), ...pick(401, 403) } }) },
+    '/api/configurations': { get: op('Configurations', 'Listar configuraciones', { params: listQuery([q('type', { type: 'string', enum: ['number', 'string', 'boolean'] })]), responses: { 200: R('OK'), ...pick(401, 403) } }) },
     '/api/configurations/{key}': {
       get: op('Configurations', 'Configuración por key', { params: [{ ...pathId('key'), example: 'ITBIS' }], responses: { 200: R('OK'), ...pick(401, 403, 404) } }),
       put: op('Configurations', 'Actualizar configuración', { params: [{ ...pathId('key'), example: 'ITBIS' }], body: json({ type: 'object', required: ['value'], properties: { key: { type: 'string', example: 'ITBIS' }, value: { type: 'string', example: '18' } } }), responses: { 200: R('OK'), ...pick(400, 401, 403, 404) } }),
     },
 
     '/api/admin/commerce-types': {
-      get: op('Commerce Types', 'Listar tipos de comercio', { params: listQuery([q('isActive', { type: 'boolean' })]), responses: { 200: R('OK'), ...pick(401, 403) } }),
+      get: op('Commerce Types', 'Listar tipos de comercio (Admin; lectura también para Client: solo activos)', { params: listQuery([q('isActive', { type: 'boolean' })]), responses: { 200: R('OK'), ...pick(401, 403) } }),
       post: op('Commerce Types', 'Crear tipo de comercio', { body: form({ name: str, description: str, icon: file }, ['name', 'icon']), responses: { 201: R('Created'), ...pick(400, 401, 403) } }),
     },
     '/api/admin/commerce-types/{id}': {
-      get: op('Commerce Types', 'Tipo de comercio por id', { params: [pathId()], responses: { 200: R('OK'), ...pick(401, 403, 404) } }),
+      get: op('Commerce Types', 'Tipo de comercio por id (Admin y Client)', { params: [pathId()], responses: { 200: R('OK'), ...pick(401, 403, 404) } }),
       put: op('Commerce Types', 'Actualizar tipo (icono opcional)', { params: [pathId()], body: form({ name: str, description: str, isActive: { type: 'boolean' }, icon: file }, ['name']), responses: { 200: R('OK'), ...pick(400, 401, 403, 404) } }),
       delete: op('Commerce Types', 'Eliminar en cascada (comercios, productos, categorías, pedidos, favoritos)', { params: [pathId()], responses: { 204: R('No Content'), ...pick(401, 403, 404) } }),
     },

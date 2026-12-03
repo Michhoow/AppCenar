@@ -2,7 +2,10 @@ const { Order, Commerce, User, Product } = require('../models');
 const { ROLES } = require('../models/Role');
 
 async function getMetrics() {
-  const start = new Date(); start.setHours(0, 0, 0, 0);
+  // Inicio del día en República Dominicana (UTC-4, sin horario de verano), aunque el servidor esté en UTC
+  const RD_OFFSET_MS = 4 * 3600 * 1000;
+  const rdNow = new Date(Date.now() - RD_OFFSET_MS);
+  const start = new Date(Date.UTC(rdNow.getUTCFullYear(), rdNow.getUTCMonth(), rdNow.getUTCDate()) + RD_OFFSET_MS);
   const count = (role, isActive) => User.countDocuments({ role, isActive });
   const [total, today, cA, cI, clA, clI, dA, dI, products] = await Promise.all([
     Order.countDocuments(),

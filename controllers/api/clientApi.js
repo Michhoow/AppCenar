@@ -43,6 +43,7 @@ exports.favorites = async (req, res) => {
   const p = listParams(req.query, { sortFields: ['createdAt'], defaultSort: 'createdAt' });
   const favs = await Favorite.find({ client: req.user._id }).sort(p.sort).populate({ path: 'commerce', populate: { path: 'commerceType', select: 'name' } });
   let rows = favs.filter((f) => f.commerce && f.commerce.isActive);
+  if (req.query.commerceTypeId) rows = rows.filter((f) => String(f.commerce.commerceType?._id || f.commerce.commerceType) === String(req.query.commerceTypeId));
   if (p.search) rows = rows.filter((f) => f.commerce.name.toLowerCase().includes(p.search.toLowerCase()));
   const total = rows.length;
   rows = rows.slice(p.skip, p.skip + p.pageSize);

@@ -38,7 +38,7 @@ exports.toggleFavorite = async (req, res) => {
   const commerce = await Commerce.findOne({ _id: req.params.commerceId, isActive: true });
   if (!commerce) throw new AppError(404, 'El comercio no existe o está inactivo.');
   const removed = await Favorite.findOneAndDelete({ client: uid(req), commerce: commerce._id });
-  if (!removed) await Favorite.updateOne({ client: uid(req), commerce: commerce._id }, {}, { upsert: true });
+  if (!removed) await Favorite.updateOne({ client: uid(req), commerce: commerce._id }, { $setOnInsert: { client: uid(req), commerce: commerce._id } }, { upsert: true });
   req.flash('success', removed ? `${commerce.name} se quitó de tus favoritos.` : `${commerce.name} se agregó a tus favoritos.`);
   res.redirect(req.get('Referrer') || `/client/commerces?type=${commerce.commerceType}`);
 };

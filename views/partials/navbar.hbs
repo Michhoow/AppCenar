@@ -14,26 +14,26 @@
           <li class="nav-item"><a class="nav-link {{active currentPath '/client/favorites'}}" href="/client/favorites"><i class="bi bi-heart"></i> Mis favoritos</a></li>
         {{/if}}
         {{#if isCommerce}}
-          <li class="nav-item"><a class="nav-link {{activeExact currentPath '/commerce'}}" href="/commerce"><i class="bi bi-house"></i> Home</a></li>
-          <li class="nav-item"><a class="nav-link {{active currentPath '/commerce/profile'}}" href="/commerce/profile"><i class="bi bi-shop"></i> Perfil</a></li>
-          <li class="nav-item"><a class="nav-link {{active currentPath '/commerce/categories'}}" href="/commerce/categories"><i class="bi bi-tags"></i> Categorías</a></li>
-          <li class="nav-item"><a class="nav-link {{active currentPath '/commerce/products'}}" href="/commerce/products"><i class="bi bi-box-seam"></i> Productos</a></li>
+          <li class="nav-item"><a class="nav-link {{activeExact currentPath '/commerce'}}" href="/commerce"><i class="bi bi-house"></i> Home del comercio</a></li>
+          <li class="nav-item"><a class="nav-link {{active currentPath '/commerce/profile'}}" href="/commerce/profile"><i class="bi bi-shop"></i> Perfil del comercio</a></li>
+          <li class="nav-item"><a class="nav-link {{active currentPath '/commerce/categories'}}" href="/commerce/categories"><i class="bi bi-tags"></i> Mantenimiento de categorías</a></li>
+          <li class="nav-item"><a class="nav-link {{active currentPath '/commerce/products'}}" href="/commerce/products"><i class="bi bi-box-seam"></i> Mantenimiento de productos</a></li>
         {{/if}}
         {{#if isDelivery}}
-          <li class="nav-item"><a class="nav-link {{activeExact currentPath '/delivery'}}" href="/delivery"><i class="bi bi-house"></i> Home</a></li>
-          <li class="nav-item"><a class="nav-link {{active currentPath '/delivery/profile'}}" href="/delivery/profile"><i class="bi bi-person"></i> Mi perfil</a></li>
+          <li class="nav-item"><a class="nav-link {{activeExact currentPath '/delivery'}}" href="/delivery"><i class="bi bi-house"></i> Home del delivery</a></li>
+          <li class="nav-item"><a class="nav-link {{active currentPath '/delivery/profile'}}" href="/delivery/profile"><i class="bi bi-person"></i> Perfil del delivery</a></li>
         {{/if}}
         {{#if isAdmin}}
           <li class="nav-item"><a class="nav-link {{activeExact currentPath '/admin'}}" href="/admin"><i class="bi bi-speedometer2"></i> Home</a></li>
-          <li class="nav-item"><a class="nav-link {{active currentPath '/admin/clients'}}" href="/admin/clients">Clientes</a></li>
-          <li class="nav-item"><a class="nav-link {{active currentPath '/admin/deliveries'}}" href="/admin/deliveries">Delivery</a></li>
-          <li class="nav-item"><a class="nav-link {{active currentPath '/admin/commerces'}}" href="/admin/commerces">Comercios</a></li>
+          <li class="nav-item"><a class="nav-link {{active currentPath '/admin/clients'}}" href="/admin/clients">Listado de clientes</a></li>
+          <li class="nav-item"><a class="nav-link {{active currentPath '/admin/deliveries'}}" href="/admin/deliveries">Listado de delivery</a></li>
+          <li class="nav-item"><a class="nav-link {{active currentPath '/admin/commerces'}}" href="/admin/commerces">Listado de comercios</a></li>
           <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle {{active currentPath '/admin/config'}}{{active currentPath '/admin/admins'}}{{active currentPath '/admin/commerce-types'}}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Mantenimientos</a>
             <ul class="dropdown-menu">
-              <li><a class="dropdown-item" href="/admin/config"><i class="bi bi-sliders me-2"></i>Configuración</a></li>
-              <li><a class="dropdown-item" href="/admin/admins"><i class="bi bi-shield-lock me-2"></i>Administradores</a></li>
-              <li><a class="dropdown-item" href="/admin/commerce-types"><i class="bi bi-grid me-2"></i>Tipos de comercio</a></li>
+              <li><a class="dropdown-item" href="/admin/config"><i class="bi bi-sliders me-2"></i>Mantenimiento de configuración</a></li>
+              <li><a class="dropdown-item" href="/admin/admins"><i class="bi bi-shield-lock me-2"></i>Mantenimiento de administradores</a></li>
+              <li><a class="dropdown-item" href="/admin/commerce-types"><i class="bi bi-grid me-2"></i>Mantenimiento de tipo de comercios</a></li>
             </ul>
           </li>
         {{/if}}
@@ -47,7 +47,7 @@
           {{else}}
             <span class="avatar avatar-initials">{{initials (or currentCommerce.name currentUser.fullName currentUser.userName)}}</span>
           {{/if}}
-          <div class="lh-sm">
+          <div class="lh-sm d-none d-xxl-block">
             <div class="fw-semibold">{{#if currentCommerce}}{{currentCommerce.name}}{{else}}{{currentUser.fullName}}{{/if}}</div>
             <div class="text-muted">{{roleLabel currentUser.role}}</div>
           </div>

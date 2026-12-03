@@ -64,7 +64,14 @@ exports.updateStatus = async (req, res) => {
 };
 
 // ---------- Configurations ----------
-exports.configurations = async (req, res) => res.json((await configService.list()).map(dto.configuration));
+exports.configurations = async (req, res) => {
+  const p = listParams(req.query, { searchFields: ['key', 'description'], sortFields: ['key', 'updatedAt'], defaultSort: 'key', defaultDirection: 'asc' });
+  const filter = { ...p.searchFilter };
+  if (req.query.type) filter.type = req.query.type;
+  const { Configuration } = require('../../models');
+  const [items, total] = await Promise.all([Configuration.find(filter).sort(p.sort).skip(p.skip).limit(p.pageSize), Configuration.countDocuments(filter)]);
+  res.json(paged(items.map(dto.configuration), total, p));
+};
 exports.configuration = async (req, res) => res.json(dto.configuration(await configService.getByKey(req.params.key)));
 exports.updateConfiguration = async (req, res) => {
   if (req.body.key && String(req.body.key).toUpperCase() !== String(req.params.key).toUpperCase()) throw new AppError(400, 'El key del body no coincide con el de la ruta.');
@@ -84,12 +91,17 @@ exports.types = async (req, res) => {
   const p = listParams(req.query, { searchFields: ['name', 'description'], sortFields: ['name', 'createdAt'], defaultSort: 'name', defaultDirection: 'asc' });
   const filter = { ...p.searchFilter };
   const active = parseBool(req.query.isActive); if (active !== undefined) filter.isActive = active;
+  if (req.user.role === ROLES.CLIENT) filter.isActive = true; // el cliente solo ve tipos activos
   const [items, total] = await Promise.all([CommerceType.find(filter).sort(p.sort).skip(p.skip).limit(p.pageSize), CommerceType.countDocuments(filter)]);
   const rows = await Commerce.aggregate([{ $match: { commerceType: { $in: items.map((t) => t._id) } } }, { $group: { _id: '$commerceType', n: { $sum: 1 } } }]);
   const map = Object.fromEntries(rows.map((r) => [String(r._id), r.n]));
   res.json(paged(items.map((t) => ({ ...dto.commerceType(req, t), commerceCount: map[String(t._id)] || 0 })), total, p));
 };
-exports.type = async (req, res) => res.json(await withCount(req, await getType(req.params.id)));
+exports.type = async (req, res) => {
+  const t = await getType(req.params.id);
+  if (req.user.role === ROLES.CLIENT && !t.isActive) throw new AppError(404, 'Tipo de comercio no encontrado.');
+  res.json(await withCount(req, t));
+};
 exports.createType = async (req, res) => {
   const icon = await fileService.save(req.file);
   const t = await CommerceType.create({ name: req.body.name, description: req.body.description || '', icon });

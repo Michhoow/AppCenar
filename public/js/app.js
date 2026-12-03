@@ -63,3 +63,18 @@
     sync();
   }
 })();
+
+// Modal de confirmación para activar / inactivar administradores
+(() => {
+  const modal = document.getElementById('statusModal');
+  if (!modal) return;
+  modal.addEventListener('show.bs.modal', (e) => {
+    const t = e.relatedTarget;
+    const verb = t.dataset.verb;
+    modal.querySelector('#statusForm').action = t.dataset.action;
+    modal.querySelector('[data-verb]').textContent = verb;
+    modal.querySelector('[data-name]').textContent = t.dataset.name;
+    const yes = modal.querySelector('[data-yes]');
+    yes.className = `btn ${verb === 'activar' ? 'btn-success' : 'btn-danger'} rounded-pill px-4`;
+  });
+})();

@@ -1,4 +1,4 @@
-const { body, param } = require('express-validator');
+const { body, param, query } = require('express-validator');
 const { ROLES } = require('../models/Role');
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -96,5 +96,29 @@ module.exports = {
   ],
   favorite: [mongoId('commerceId', 'El comercio')],
   userStatus: [body('isActive').exists().withMessage('isActive es requerido.').bail().isBoolean({ strict: false }).withMessage('isActive debe ser booleano.').toBoolean()],
+  /** Query de listados: page, pageSize, sortDirection, search + filtros permitidos */
+  listQuery: (filters = []) => {
+    const rules = [
+      query('page').optional().isInt({ min: 1 }).withMessage('page debe ser un entero mayor o igual a 1.'),
+      query('pageSize').optional().isInt({ min: 1, max: 100 }).withMessage('pageSize debe ser un entero entre 1 y 100.'),
+      query('sortDirection').optional().isIn(['asc', 'desc', 'ASC', 'DESC']).withMessage('sortDirection debe ser asc o desc.'),
+      query('sortBy').optional().isString().trim(),
+      query('search').optional().isString().trim().isLength({ max: 100 }).withMessage('search no puede superar 100 caracteres.'),
+    ];
+    const f = {
+      status: () => query('status').optional().isIn(['Pending', 'InProgress', 'Completed']).withMessage('status debe ser Pending, InProgress o Completed.'),
+      isActive: () => query('isActive').optional().isBoolean().withMessage('isActive debe ser true o false.'),
+      isAvailable: () => query('isAvailable').optional().isBoolean().withMessage('isAvailable debe ser true o false.'),
+      commerceTypeId: () => query('commerceTypeId').optional().isMongoId().withMessage('commerceTypeId no es válido.'),
+      commerceId: () => query('commerceId').optional().isMongoId().withMessage('commerceId no es válido.'),
+      categoryId: () => query('categoryId').optional().isMongoId().withMessage('categoryId no es válido.'),
+      minPrice: () => query('minPrice').optional().isFloat({ min: 0 }).withMessage('minPrice debe ser un número >= 0.'),
+      maxPrice: () => query('maxPrice').optional().isFloat({ min: 0 }).withMessage('maxPrice debe ser un número >= 0.'),
+      fromDate: () => query('fromDate').optional().isISO8601().withMessage('fromDate debe ser una fecha (YYYY-MM-DD).'),
+      toDate: () => query('toDate').optional().isISO8601().withMessage('toDate debe ser una fecha (YYYY-MM-DD).'),
+      type: () => query('type').optional().isIn(['number', 'string', 'boolean']).withMessage('type debe ser number, string o boolean.'),
+    };
+    return [...rules, ...filters.map((k) => f[k]())];
+  },
   idParam: (name = 'id') => [param(name).isMongoId().withMessage('El id no es válido.')],
 };

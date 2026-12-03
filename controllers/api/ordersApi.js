@@ -1,7 +1,7 @@
-const { Order } = require('../../models');
+const { Order, Commerce } = require('../../models');
 const orderService = require('../../services/orderService');
 const AppError = require('../../utils/AppError');
-const { listParams, paged, isValidId } = require('../../utils/helpers');
+const { listParams, paged, isValidId, escapeRegex } = require('../../utils/helpers');
 const dto = require('../../utils/dto');
 
 const STATUSES = ['Pending', 'InProgress', 'Completed'];
@@ -12,6 +12,19 @@ async function list(req, res, baseFilter) {
   if (req.query.status) {
     if (!STATUSES.includes(req.query.status)) throw new AppError(400, `status debe ser uno de: ${STATUSES.join(', ')}.`);
     filter.status = req.query.status;
+  }
+  if (req.query.commerceId) filter.commerce = req.query.commerceId;
+  // Rango de fechas (YYYY-MM-DD, hora de RD)
+  if (req.query.fromDate || req.query.toDate) {
+    filter.createdAt = {};
+    if (req.query.fromDate) filter.createdAt.$gte = new Date(`${req.query.fromDate.slice(0, 10)}T00:00:00-04:00`);
+    if (req.query.toDate) filter.createdAt.$lte = new Date(`${req.query.toDate.slice(0, 10)}T23:59:59.999-04:00`);
+  }
+  // Búsqueda por nombre del comercio o de un producto del pedido
+  if (p.search) {
+    const rx = { $regex: escapeRegex(p.search), $options: 'i' };
+    const commerceIds = await Commerce.find({ name: rx }).distinct('_id');
+    filter.$or = [{ 'items.name': rx }, { commerce: { $in: commerceIds } }];
   }
   const [items, total] = await Promise.all([
     Order.find(filter).populate('commerce', 'name logo').sort(p.sort).skip(p.skip).limit(p.pageSize),
