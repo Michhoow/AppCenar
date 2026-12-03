@@ -20,8 +20,13 @@ exports.orderDetail = async (req, res) => {
 };
 
 exports.complete = async (req, res) => {
-  await orderService.completeOrder(req.params.id, req.user._id);
-  req.flash('success', 'Pedido completado. Ya estás disponible para nuevas entregas.');
+  try {
+    await orderService.completeOrder(req.params.id, req.user._id);
+    req.flash('success', 'Pedido completado. Ya estás disponible para nuevas entregas.');
+  } catch (err) {
+    if (!(err instanceof AppError)) throw err;
+    req.flash('error', err.message);
+  }
   res.redirect(`/delivery/orders/${req.params.id}`);
 };
 

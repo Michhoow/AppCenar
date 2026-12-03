@@ -31,8 +31,13 @@ exports.orderDetail = async (req, res) => {
 };
 
 exports.assignDelivery = async (req, res) => {
-  const { delivery } = await orderService.assignDelivery(req.params.id, cid(req));
-  req.flash('success', `Pedido asignado a ${delivery.firstName} ${delivery.lastName}. Ahora está en proceso.`);
+  try {
+    const { delivery } = await orderService.assignDelivery(req.params.id, cid(req));
+    req.flash('success', `Pedido asignado a ${delivery.firstName} ${delivery.lastName}. Ahora está en proceso.`);
+  } catch (err) {
+    if (!(err instanceof AppError)) throw err;
+    req.flash('error', err.message);
+  }
   res.redirect(`/commerce/orders/${req.params.id}`);
 };
 

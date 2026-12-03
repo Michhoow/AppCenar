@@ -3,10 +3,12 @@ const { ROLES } = require('../models/Role');
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-const required = (field, label) => body(field).trim().notEmpty().withMessage(`${label} es requerido.`);
+// Concordancia: "La …" → requerida, "El …" → requerido
+const req = (label) => `${label} es ${/^la /i.test(label) ? 'requerida' : 'requerido'}.`;
+const required = (field, label) => body(field).trim().notEmpty().withMessage(req(label));
 const optional = (field) => body(field).optional({ values: 'falsy' }).trim();
 const email = (field = 'email') => required(field, 'El correo').bail().isEmail().withMessage('El correo no es válido.').customSanitizer((v) => String(v).toLowerCase());
-const fileRequired = (field, label) => body(field).custom((_v, { req }) => Boolean(req.file)).withMessage(`${label} es requerido.`);
+const fileRequired = (field, label) => body(field).custom((_v, { req: r }) => Boolean(r.file)).withMessage(req(label));
 const userName = () => required('userName', 'El nombre de usuario').bail()
   .matches(/^[a-zA-Z0-9._-]{3,30}$/).withMessage('El nombre de usuario debe tener de 3 a 30 caracteres (letras, números, punto, guion).');
 const password = (field = 'password') => body(field).notEmpty().withMessage('La contraseña es requerida.').bail()

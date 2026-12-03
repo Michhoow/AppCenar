@@ -28,7 +28,9 @@ function webErrorHandler(err, req, res, next) {
       const old = { ...req.body }; delete old.password; delete old.confirmPassword;
       req.flash('old', JSON.stringify(old));
     }
-    const back = req.get('Referrer') || res.locals.homeUrl || '/login';
+    // Los formularios usan la misma ruta para GET y POST (…/create, …/edit, /profile, /register…)
+    const formRoute = req.method === 'POST' && /\/(create|edit|profile|register|register-commerce|config\/edit)$/.test(req.path);
+    const back = formRoute ? req.originalUrl : (req.get('Referrer') || res.locals.homeUrl || '/login');
     return res.redirect(back);
   }
   if (err.name === 'CastError') return webNotFound(req, res);
