@@ -44,7 +44,8 @@ exports.toggleFavorite = async (req, res) => {
 };
 
 // ---------------- Catálogo + carrito (en sesión) ----------------
-const MAX_QTY = 20;
+// Según el documento: solo se puede tener un producto de cada uno en el pedido
+const MAX_QTY = 1;
 
 /** Carrito en sesión: { commerceId, items: { productId: cantidad } } (un comercio a la vez) */
 function getCart(req, commerceId) {
@@ -108,8 +109,7 @@ exports.addToCart = async (req, res) => {
   if (!product) throw new AppError(404, 'El producto no existe en este comercio.');
   const items = getCart(req, commerce._id);
   const id = String(product._id);
-  if ((items[id] || 0) >= MAX_QTY) req.flash('error', `Máximo ${MAX_QTY} unidades por producto.`);
-  else items[id] = (items[id] || 0) + 1;
+  if ((items[id] || 0) < MAX_QTY) items[id] = (items[id] || 0) + 1; // si ya está en el pedido no se duplica
   setCart(req, commerce._id, items);
   res.redirect(backTo(req, commerce._id, id));
 };

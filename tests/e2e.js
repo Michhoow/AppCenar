@@ -283,11 +283,9 @@ async function step(name, fn) {
     const [p1, p2] = await Product.find({ commerce: pizzeria._id }).limit(2);
     await client.post(`/client/commerce/${pizzeria._id}/cart/add/${p1._id}`);
     await client.post(`/client/commerce/${pizzeria._id}/cart/add/${p2._id}`);
-    await client.post(`/client/commerce/${pizzeria._id}/cart/add/${p2._id}`); // p2 x2
-    await client.post(`/client/commerce/${pizzeria._id}/cart/add/${p2._id}`); // p2 x3
-    await client.post(`/client/commerce/${pizzeria._id}/cart/decrease/${p2._id}`); // p2 x2
+    await client.post(`/client/commerce/${pizzeria._id}/cart/add/${p2._id}`); // repetido: no se duplica
     const cat = await client.get(`/client/commerce/${pizzeria._id}`);
-    assert.match(cat.html, /\(3 productos\)/);
+    assert.match(cat.html, /\(2 productos\)/); assert.equal((cat.html.match(/Agregado/g) || []).length, 2);
     const co = await client.get(`/client/commerce/${pizzeria._id}/checkout`); assert.match(co.html, /ITBIS \(18%\)/);
     const me = await User.findOne({ userName: 'cliente' });
     const addr = await require('../models').Address.findOne({ client: me._id });
@@ -296,8 +294,8 @@ async function step(name, fn) {
     assert.equal(r.location, '/client');
     const o = await Order.findOne({ client: me._id }).sort({ createdAt: -1 });
     assert.equal(await Order.countDocuments({ client: me._id }), before + 1);
-    assert.equal(o.subtotal, p1.price + p2.price * 2);
-    assert.equal(o.items.find((i) => String(i.product) === String(p2._id)).quantity, 2); assert.equal(o.total, Math.round((o.subtotal * 1.18) * 100) / 100);
+    assert.equal(o.subtotal, p1.price + p2.price);
+    assert.ok(o.items.every((i) => i.quantity === 1)); assert.equal(o.total, Math.round((o.subtotal * 1.18) * 100) / 100);
     for (const p of ['/client/profile', '/client/orders', `/client/orders/${o._id}`, '/client/addresses', '/client/addresses/create', `/client/addresses/${addr._id}/edit`, `/client/addresses/${addr._id}/delete`]) {
       assert.equal((await client.get(p)).status, 200, p);
     }
